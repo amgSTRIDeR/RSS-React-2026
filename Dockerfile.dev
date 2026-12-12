@@ -1,0 +1,23 @@
+FROM node:24-bookworm
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        git \
+        openssh-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# pnpm via Corepack; the exact version comes from "packageManager" in package.json.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable pnpm
+
+# Runs as container root on purpose: under rootless Docker, container root maps to the host user,
+# so bind-mounted files stay writable and keep host ownership; a non-root user would get EACCES.
+
+# Claude Code CLI (native installer -> ~/.local/bin). Config/auth live in a named volume.
+ENV CLAUDE_CONFIG_DIR=/root/.claude
+ENV PATH=/root/.local/bin:$PATH
+RUN curl -fsSL https://claude.ai/install.sh | bash
+
+EXPOSE 5173 4173
