@@ -18,6 +18,11 @@ RUN corepack enable pnpm
 # Claude Code CLI (native installer -> ~/.local/bin). Config/auth live in a named volume.
 ENV CLAUDE_CONFIG_DIR=/root/.claude
 ENV PATH=/root/.local/bin:$PATH
-RUN curl -fsSL https://claude.ai/install.sh | bash
+# pipefail: without it a failed curl feeds bash empty input and the build "succeeds" with no binary.
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+# /usr/local/bin link: login shells (IDE terminals) reset root's PATH via /etc/profile, dropping ~/.local/bin.
+RUN curl -fsSL https://claude.ai/install.sh | bash \
+    && ln -sf /root/.local/bin/claude /usr/local/bin/claude \
+    && claude --version
 
 EXPOSE 5173 4173
