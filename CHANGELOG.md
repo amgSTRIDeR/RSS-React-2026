@@ -18,6 +18,13 @@
 - **Mock behaviour decisions:**
   - Cancellation: accepts an `AbortSignal` and rejects when aborted.
   - Errors: mirror `fetch` — "city not found"-type errors resolve with a status code that the caller checks; only the random ~10% "network failure" (and abort) reject. Justification: "fetch resolves on ordinary errors like 404/500, so I check the code".
-  - Units: data stays in °C (`tempC`); conversion to the selected units happens at display time in the UI.
+  - Units: the mock returns values in the selected units; `units` on the item records which units the stored value is in, and the UI renders (or converts) based on it. _(Corrected: an earlier version of this entry misread the student as storing °C only.)_
 - **Concepts explained:** Abort rejects with a `DOMException` named `AbortError`, which must be told apart from real errors (no error message for a cancelled request). React has no Angular-style pipes: formatting is a plain function called in JSX.
 - **TODO:** Write the module's type signature.
+
+## 2026-12-13 — Custom `SavedLocation` shape
+
+- **Did:** Student wrote their own `SavedLocation` type matching `public/locations.json` (region, code, temperature, weather text, wind, visibility, radiation, contamination, threats) plus `units`, `status`, `error?`.
+- **Options considered:** Use the `SavedLocation` from `docs/TASK.md` (described there as fixed) vs adapt it to the app's own data.
+- **Decision & justification:** Custom shape — "it's a custom implementation, so the shape follows our data".
+- **TODO:** —
