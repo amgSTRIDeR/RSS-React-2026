@@ -152,3 +152,20 @@
 - **Concepts explained:** a boundary catches render errors only, not errors in event handlers, so the test button must make a component throw on its next render. The class component is used because hooks can't catch render errors.
 - **Decision (recovery):** a "Try again" button in the fallback — "resets `hasError` to false so React remounts the panel content without reloading the page". Search and saved-list state live in hooks in `App`, outside the boundaries, so they survive the remount.
 - **Did:** Student added a class `ErrorBoundary` (`getDerivedStateFromError`, `componentDidCatch` logs error + component stack, `reset` for TRY AGAIN), `ErrorFallback` that takes the panel's place, and `ReportCrashTest` (state flag inside the crashing component, so a remount clears it). Report panel and the Locations panel are wrapped separately.
+
+## 2026-12-14 — Feature 8: test strategy — network mocking
+
+- **Options considered:** mock (A) `locationsApi`, (B) `mockFetch`, (C) global `fetch`, or combine. Criteria: coverage, determinism (delay + random errors), setup cost per test. Reading: Vitest → Mocking.
+- **Decision & justification:** A + C — "component tests mock `locationsApi` via `vi.mock` for simplicity and predictability; API tests mock global `fetch`, control the delay with `vi.useFakeTimers()` and random errors with `vi.spyOn(Math, 'random')`, to cover the whole request chain without a real network".
+- **Reducer test scenarios (student):** add (new / duplicate), remove (existing / unknown id), refresh (→ loading, clears error, keeps weather, ignores repeat), success (updates weather/status/fetchedAt, ignores stale), error (keeps weather, ignores stale), `initSaved` (idle, drops error, keeps weather); plus immutability and independence of items.
+
+## 2026-12-14 — Feature 8: reducer tests
+
+- **Did:** Student wrote `savedReducer.test.ts` (28 tests): all five actions, `initSaved`, `toSavedLocation`; frozen inputs for immutability, `toBe` for untouched items, fixed timestamps.
+- **Student's explanation:** `toBe(megaton.weather)` after refresh — "the data is kept without creating a new object".
+- **TODO:** Move fixtures to a shared file (lint: max-lines, max-lines-per-function).
+
+## 2026-12-14 — Feature 8: storage tests
+
+- **Did:** Student moved fixtures to `src/test/fixtures.ts`, split reducer tests, added `readStorage` tests (missing key, valid, malformed JSON, invalid shape, storage unavailable) and `useLocalStorage` tests via `renderHook` (initial write, update, key change, no rewrite when unchanged, setItem throws). 45 tests; statements coverage 48%.
+- **Next:** integration tests in `App.test.tsx` with `locationsApi` mocked via `vi.mock`.
