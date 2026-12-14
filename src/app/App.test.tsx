@@ -6,6 +6,6 @@ import { App } from './App';
 describe('App', () => {
   it('renders the starting heading', () => {
     render(<App />);
-    expect(screen.getByRole('heading', { name: /weather dashboard/iu })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /WASTELAND INTEL/iu })).toBeInTheDocument();
   });
 });

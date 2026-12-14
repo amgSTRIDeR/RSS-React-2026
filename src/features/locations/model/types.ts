@@ -1,13 +1,18 @@
-type Units = 'metric' | 'imperial';
-type Status = 'idle' | 'loading' | 'success' | 'error';
-type Severity = 'low' | 'moderate' | 'high' | 'critical';
-type ThreatKind = 'raider' | 'creature';
+export type Units = 'metric' | 'imperial';
+export type Status = 'idle' | 'loading' | 'success' | 'error';
+export type Severity = 'low' | 'moderate' | 'high' | 'critical';
+export type ThreatKind = 'raider' | 'creature';
 
 interface Threat {
   name: string;
   detail: string;
   severity: Severity;
   kind: ThreatKind;
+}
+
+export interface SearchRequest {
+  query: string;
+  units: Units;
 }
 
 export interface SavedLocation {

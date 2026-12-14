@@ -1,0 +1,179 @@
+.sector-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 7px 0 12px;
+}
+
+.sector-heading small {
+  font-size: 12px;
+  color: var(--dim);
+}
+
+.sector-heading h3 {
+  font-size: 35px;
+  line-height: 1.12;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+}
+
+.weather {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 10px 2px 12px;
+}
+
+.weather > .glyph {
+  font-size: 51px;
+}
+
+.weather strong {
+  font-size: 55px;
+  line-height: 0.98;
+  letter-spacing: -2px;
+  font-weight: 900;
+}
+
+.weather p {
+  font-size: 20px;
+  margin-top: 3px;
+  font-weight: 700;
+}
+
+.weather-details {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.weather-details > div {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 2px 5px;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding: 8px 0 0;
+}
+
+.weather-details .glyph {
+  grid-row: 1/3;
+  font-size: 24px;
+}
+
+.weather-details span {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.weather-details b {
+  font-size: 20px;
+  line-height: 1;
+}
+
+.meter {
+  --signal: var(--green);
+  margin: 9px 0 13px;
+}
+
+.moderate {
+  --signal: #f4ca57;
+}
+
+.high {
+  --signal: #ff963f;
+}
+
+.critical {
+  --signal: #ff5454;
+}
+
+.low {
+  --signal: var(--green);
+}
+
+.meter-heading {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.meter-heading .glyph {
+  font-size: 23px;
+}
+
+.meter-heading strong {
+  margin-left: auto;
+  color: var(--signal);
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.meter-heading small {
+  font-size: 13px;
+}
+
+.meter-track {
+  border: 1px solid var(--green);
+  padding: 2px;
+  height: 12px;
+  background: #103117;
+  margin-top: 5px;
+  overflow: hidden;
+}
+
+.meter-track i {
+  display: block;
+  height: 100%;
+  background: var(--signal);
+  box-shadow: 0 0 6px var(--signal);
+}
+
+.threat {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 9px 0;
+  border-bottom: 1px solid #27672a;
+}
+
+.threat:last-child {
+  border-bottom: 0;
+}
+
+.threat > .glyph {
+  font-size: 27px;
+  color: var(--signal);
+  width: 30px;
+}
+
+.threat > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.threat strong {
+  font-size: 19px;
+  line-height: 1.1;
+}
+
+.threat p {
+  font-family: Arial, sans-serif;
+  color: var(--dim);
+  font-size: 11px;
+  line-height: 1.35;
+  margin-top: 4px;
+}
+
+.threat > small {
+  color: var(--signal);
+  font-size: 12px;
+  font-weight: 900;
+  text-transform: uppercase;
+  padding-top: 3px;
+}

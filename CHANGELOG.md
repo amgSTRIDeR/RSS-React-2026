@@ -28,3 +28,12 @@
 - **Options considered:** Use the `SavedLocation` from `docs/TASK.md` (described there as fixed) vs adapt it to the app's own data.
 - **Decision & justification:** Custom shape — "it's a custom implementation, so the shape follows our data".
 - **TODO:** —
+
+## 2026-12-14 — Feature 2: layout, controlled search input, units selector
+
+- **Did:** Student split the UI into feature folders (`app/`, `features/locations`, `features/report`, `shared/ui`): `HeaderHud`/`FooterHud`, `SectorSearch` (controlled input + units `<select>` next to Search), `ReportPanel` (results area, shows the submitted request until fetching exists). Types consolidated in `features/locations/model/types.ts`. Removed the starter placeholder comment.
+- **Options considered:** Where search state lives — locally in the search component vs lifted to `App`; criterion: which components need the entered city and units once fetching starts (Feature 3). Reading: react.dev — Your First Component, Importing and Exporting Components, Passing Props, Sharing State Between Components.
+- **Decision & justification:** Draft input and units live in `SectorSearch`; only the submitted `SearchRequest` is lifted to `App` — "splitting responsibilities by component".
+- **Concepts explained:** Components as functions returning JSX; props down, callbacks up; lifting state to the common parent; ES-module import/export between component files. Narrowing the `<select>` value to `Units` without a type cast.
+- **Follow-up:** `ReportPanel` import fixed (typecheck green). The failing units test was removed rather than fixed.
+- **TODO:** Add a behaviour test for Feature 2 (search + units) — needed for Feature 8.
