@@ -37,3 +37,31 @@
 - **Concepts explained:** Components as functions returning JSX; props down, callbacks up; lifting state to the common parent; ES-module import/export between component files. Narrowing the `<select>` value to `Units` without a type cast.
 - **Follow-up:** `ReportPanel` import fixed (typecheck green). The failing units test was removed rather than fixed.
 - **TODO:** Add a behaviour test for Feature 2 (search + units) — needed for Feature 8.
+
+## 2026-12-14 — Feature 3: fetch, loading & error
+
+- **Did:** Student added `useSearchReport` (state as a `Remote<Report>` union `idle | loading | success | error`, `AbortController` per request, abort on unmount, `retry` re-runs the last request), `searchReport` in `locationsApi` over a shared `requestJson` (checks `response.ok`, reads `message` from the error body, validates the payload with `isReports`), and loading / error + RETRY / success states in `ReportPanel`. Formatting fixed with `pnpm format`. Typecheck, lint and existing tests green.
+- **Options considered:** (1) Where the search request starts — directly in the submit handler vs a `useEffect` keyed on the submitted request. Criteria: the Feature 6 requirement, where cleanup lives, how retry with the same parameters re-runs, StrictMode double mount. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`). (2) Custom hook vs inline in `App`. Reading: `docs/hooks.md` → Custom Hooks.
+- **Decision & justification:**
+  - Fetch from the handler — "it's a direct request, why tie it to an effect".
+  - `useSearchReport` as a custom hook — "extracted a separate piece of functionality, makes the app simpler".
+- **Student's explanation:** `signal.aborted` is checked before `setResult` "to be sure this request is still needed and hasn't been cancelled".
+- **Concepts explained:** A discriminated union (`Remote<T>`) lets TypeScript allow `data` only when `status === 'success'`. An aborted request must not be shown as an error. The same `aborted` check also prevents state updates after unmount, because the hook aborts on unmount.
+- **TODO:** Feature 6 says the search fetch must run through `useEffect`; the handler approach contradicts it — revisit before Feature 6. Tests for loading, error + RETRY and success (deterministic `mockFetch` mock). Feature 2 test still open. Consider what `errorMessage` shows for a raw `TypeError: Failed to fetch`.
+
+## 2026-12-14 — Test strategy: when to write tests
+
+- **Did:** Decision only; no code.
+- **Options considered:** Tests alongside each feature vs all tests in Feature 8 vs mixed (write down scenarios per feature now, implement test code in Feature 8). Criteria: how well feature behaviour is remembered later, cost of rewriting tests when code is refactored (e.g. `useSearchReport` → `useEffect` in Feature 6), the ≥80% coverage bar checked at the end, the open Feature 2 test TODO. Reading: `docs/README.md` → Vitest / RTL links.
+- **Decision & justification:** Mixed — "I don't want to get distracted by tests right now".
+- **Concepts explained:** Fetching in a handler (imperative: cancel, retry and unmount handled by hand with refs) vs in an effect (declarative: the screen is kept in sync with the submitted request; the cleanup runs when the dependency changes and on unmount). Trade-offs: react.dev recommends keeping event-driven actions in handlers; effects run twice in StrictMode dev; retry with an unchanged request does not re-run the effect.
+- **Student's explanation:** effect cleanup is automatic, so it can't be missed. Clarified: React guarantees _when_ the cleanup runs, but the cleanup function itself still has to be written and returned.
+- **TODO:** Record test scenarios for Features 2 and 3.
+
+## 2026-12-14 — Test strategy revised: all tests in Feature 8
+
+- **Did:** Decision only; no code. Replaces the "mixed" choice above: no test scenarios are written per feature; all test work (including the open Feature 2 and Feature 3 test TODOs) moves to Feature 8.
+- **Options considered:** Same as the previous entry (alongside each feature / all in Feature 8 / mixed).
+- **Decision & justification:** All tests in Feature 8 — no new reason given; the earlier reason ("I don't want to get distracted by tests right now") presumably still applies, to be confirmed by the student.
+- **Concepts explained:** —
+- **TODO:** Feature 8 must cover Features 2–7 at once to reach ≥80% statements.

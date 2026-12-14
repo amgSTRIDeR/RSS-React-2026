@@ -3,7 +3,7 @@ export type Status = 'idle' | 'loading' | 'success' | 'error';
 export type Severity = 'low' | 'moderate' | 'high' | 'critical';
 export type ThreatKind = 'raider' | 'creature';
 
-interface Threat {
+export interface Threat {
   name: string;
   detail: string;
   severity: Severity;
@@ -31,3 +31,27 @@ export interface SavedLocation {
   status: Status;
   error?: string;
 }
+
+export interface Sector {
+  id: string;
+  name: string;
+  region: string;
+  code: string;
+}
+
+export interface Report extends Sector {
+  units: Units;
+  temperature: number;
+  weather: string;
+  wind: number;
+  visibility: number;
+  radiation: number;
+  contamination: number;
+  threats: Threat[];
+}
+
+export const unitLabels: Record<Units, { temperature: string; wind: string; visibility: string }> =
+  {
+    metric: { temperature: '°C', wind: 'km/h', visibility: 'km' },
+    imperial: { temperature: '°F', wind: 'mph', visibility: 'mi' },
+  };
