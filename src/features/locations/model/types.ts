@@ -20,13 +20,16 @@ export interface SavedLocation {
   name: string;
   region: string;
   code: string;
-  temperature: number;
-  weather: string;
-  wind: number;
-  visibility: number;
-  radiation: number;
-  contamination: number;
-  threats: Threat[];
+  weather?: {
+    temperature: number;
+    weather: string;
+    wind: number;
+    visibility: number;
+    radiation: number;
+    contamination: number;
+    threats: Threat[];
+    fetchedAt: number;
+  };
   units: Units;
   status: Status;
   error?: string;

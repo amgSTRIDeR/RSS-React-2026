@@ -85,3 +85,10 @@
 - **Student's explanation:** `getResult` — "if request doesn't match completed.request, there's no answer yet — loading".
 - **Checked:** one search → `locations.json` loaded once (DevTools → Network).
 - **TODO:** —
+
+## 2026-12-14 — SavedLocation: report data moved into optional `weather`
+
+- **Did:** Student moved the fetched fields (temperature, weather, wind, visibility, radiation, contamination, threats) into an optional `weather` object and added `fetchedAt`; place fields (`id`, `name`, `region`, `code`) stay at the top. Refines the earlier "custom shape" decision.
+- **Options considered:** Flat required fields vs an optional nested `weather` (as in `docs/TASK.md`). Criteria: what a saved item holds before its first successful fetch or after an error; which fields change on refetch.
+- **Decision & justification:** Optional `weather` — asked what an item in `error` holds: "nothing, `weather` must be an optional object". `fetchedAt` included — "to show when the data was last updated".
+- **TODO:** Show `fetchedAt` in the saved list (Feature 4).
