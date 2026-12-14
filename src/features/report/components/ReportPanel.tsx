@@ -1,8 +1,9 @@
 import type { Report } from '../../locations/model/types';
 import type { Remote } from '../../../shared/model/remote';
-import './report.css';
-import { ReportError } from './ReportError';
 import { ReportContent } from './ReportContent';
+import { ReportError } from './ReportError';
+import { ReportCrashTest } from './ReportCrashTest';
+import './report.css';
 
 interface Props {
   result: Remote<Report>;
@@ -31,6 +32,8 @@ export function ReportPanel({ result, onRetry, onSave, isSaved }: Props) {
       {result.status === 'success' && (
         <ReportContent report={result.data} onSave={onSave} isSaved={isSaved} />
       )}
+
+      <ReportCrashTest />
     </section>
   );
 }

@@ -144,3 +144,11 @@
   - (B) — "useReducer is the single source of truth".
   - `try/catch` + validation — "try/catch protects against invalid JSON but doesn't guarantee that successfully parsed data matches `SavedLocation[]`".
 - **Concepts explained:** arguments are evaluated on every render, hence lazy init.
+
+## 2026-12-14 — Feature 7: Error Boundary placement
+
+- **Options considered:** (A) one boundary around the whole app vs (B) separate boundaries per panel vs (C) both. Criteria: what keeps working when one part fails, how the user recovers, where the test button sits. Reading: react.dev → Catching rendering errors with an Error Boundary.
+- **Decision & justification:** (B) separate boundaries for the report panel and the saved list — "so an error in one panel doesn't break the other".
+- **Concepts explained:** a boundary catches render errors only, not errors in event handlers, so the test button must make a component throw on its next render. The class component is used because hooks can't catch render errors.
+- **Decision (recovery):** a "Try again" button in the fallback — "resets `hasError` to false so React remounts the panel content without reloading the page". Search and saved-list state live in hooks in `App`, outside the boundaries, so they survive the remount.
+- **Did:** Student added a class `ErrorBoundary` (`getDerivedStateFromError`, `componentDidCatch` logs error + component stack, `reset` for TRY AGAIN), `ErrorFallback` that takes the panel's place, and `ReportCrashTest` (state flag inside the crashing component, so a remount clears it). Report panel and the Locations panel are wrapped separately.

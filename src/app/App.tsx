@@ -8,6 +8,7 @@ import './responsive.css';
 import { useSearchReport } from '../features/report/hooks/useSearchReport';
 import { SavedSectors } from '../features/locations/components/SavedSectors';
 import { useSavedLocations } from '../features/locations/hooks/useSavedLocations';
+import { ErrorBoundary } from '../shared/ui/ErrorBoundary';
 
 export function App() {
   const { result, search, retry } = useSearchReport();
@@ -22,20 +23,24 @@ export function App() {
       <main className="game">
         <HeaderHud />
         <div className="workspace">
-          <ReportPanel result={result} onRetry={retry} onSave={save} isSaved={isSaved} />
+          <ErrorBoundary className="report">
+            <ReportPanel result={result} onRetry={retry} onSave={save} isSaved={isSaved} />
+          </ErrorBoundary>
           <div className="view" aria-hidden="true" />
-          <aside className="panel archive">
-            <h2 className="panel-title">Locations</h2>
-            <SectorSearch onSearch={search} />
+          <ErrorBoundary className="archive">
+            <aside className="panel archive">
+              <h2 className="panel-title">Locations</h2>
+              <SectorSearch onSearch={search} />
 
-            <SavedSectors
-              locations={locations}
-              onRemove={remove}
-              onRefresh={refresh}
-              onSuccess={onSuccess}
-              onError={onError}
-            />
-          </aside>
+              <SavedSectors
+                locations={locations}
+                onRemove={remove}
+                onRefresh={refresh}
+                onSuccess={onSuccess}
+                onError={onError}
+              />
+            </aside>
+          </ErrorBoundary>
         </div>
         <FooterHud />
       </main>
