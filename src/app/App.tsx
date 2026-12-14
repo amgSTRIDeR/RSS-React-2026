@@ -6,8 +6,8 @@ import '../shared/styles/ui.css';
 import './layout.css';
 import './responsive.css';
 import { useSearchReport } from '../features/report/hooks/useSearchReport';
-import { useSavedLocations } from '../features/locations/useSavedLocations';
 import { SavedSectors } from '../features/locations/components/SavedSectors';
+import { useSavedLocations } from '../features/locations/hooks/useSavedLocations';
 
 export function App() {
   const { result, search, retry } = useSearchReport();

@@ -135,3 +135,12 @@
 
 - **Did:** Student added `useRefreshLocation` (per-row effect: runs `getReport` while `loading`, aborts in cleanup, ignores aborted responses), `onSuccess`/`onError` via `useCallback` in `useSavedLocations`, and a refresh button (disabled while loading).
 - **TODO:** Refetch errors can't be shown manually (random mock errors are search-only) — cover in tests.
+
+## 2026-12-14 — Feature 5: persistence via useLocalStorage
+
+- **Did:** Student added `readStorage` (parse into `unknown`, validate, fall back on missing/broken data), a generic `useLocalStorage(key, value)` that writes in an effect, `isSavedLocations`, and wired them into `useSavedLocations` (lazy init via the third `useReducer` argument; statuses reset to `idle` before writing).
+- **Options considered:** (A) `useState`-like hook returning `[value, setValue]` vs (B) a hook that only writes `value` + a separate `readStorage`. Criteria: number of copies of the list, reusability, where to check corrupted data. Then: `try/catch` only vs `try/catch` + shape validation. Reading: react.dev → Reusing logic with custom hooks.
+- **Decision & justification:**
+  - (B) — "useReducer is the single source of truth".
+  - `try/catch` + validation — "try/catch protects against invalid JSON but doesn't guarantee that successfully parsed data matches `SavedLocation[]`".
+- **Concepts explained:** arguments are evaluated on every render, hence lazy init.
