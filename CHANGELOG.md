@@ -65,3 +65,23 @@
 - **Decision & justification:** All tests in Feature 8 — no new reason given; the earlier reason ("I don't want to get distracted by tests right now") presumably still applies, to be confirmed by the student.
 - **Concepts explained:** —
 - **TODO:** Feature 8 must cover Features 2–7 at once to reach ≥80% statements.
+
+## 2026-12-14 — Feature 6: search fetch moves into useEffect
+
+- **Did:** Decision only; code next. Replaces the earlier "fetch from the handler" choice (Feature 3 entry): `search` will only store the submitted request in state, and a `useEffect` keyed on it will run the request, with `abort()` in its cleanup.
+- **Options considered:** How RETRY re-runs the effect for an unchanged request — (A) store a new copy of the same request object; (B) a separate attempt counter in the dependencies. Criteria: whether the code reads as a retry, behaviour of a repeated SEARCH with the same city, how easy it is to explain. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`: dependency comparison with `Object.is`, Fetching data with Effects).
+- **Decision & justification:** (A) a copy of the request — "simpler, no separate state needed for a counter".
+- **Concepts explained:** An effect re-runs only when a dependency changes, and objects are compared by reference, not by content. The cleanup runs before the next run and on unmount, which replaces the manual unmount effect and the `active` ref. `SectorSearch` creates a new object on every submit. _(Corrected: an earlier version said SEARCH and RETRY therefore behave the same; the student then chose to skip a repeated SEARCH with the same city and units — see the next entry.)_
+- **TODO:** Rewrite `useSearchReport`; check that the request is not sent twice when the page is opened.
+
+## 2026-12-14 — Feature 6: useSearchReport rewritten on useEffect
+
+- **Did:** Student rewrote `useSearchReport`: the submitted request is stored in state; a `useEffect` keyed on it runs `searchReport` and aborts in its cleanup; `retry` stores a copy of the request; `loading` is derived by `getResult` (the request differs from the one whose result is stored). The `active` ref and the separate unmount effect are gone. `mockFetch` got a `fakeError` flag: random failures are enabled only for `searchReport`.
+- **Options considered:** (1) Repeated SEARCH with the same city and units — keep the check in `search` (no new request) vs remove it (every SEARCH fetches). Criteria: what the user expects from pressing the button again, whether a request is worth saving when the data is already on screen. (2) Random failures for all requests vs only for the search.
+- **Decision & justification:**
+  - (1) Keep the check — "the answer is already received; if there's an error, there's RETRY".
+  - (2) Only for the search — "per the task, so as not to add unnecessary complexity to the app".
+- **Concepts explained:** If the setState function returns the same object, React skips the re-render and the effect does not re-run.
+- **Student's explanation:** `getResult` — "if request doesn't match completed.request, there's no answer yet — loading".
+- **Checked:** one search → `locations.json` loaded once (DevTools → Network).
+- **TODO:** —

@@ -39,8 +39,29 @@ function mockNetworkError(): Response | undefined {
   return json({ message: 'Radio contact lost. Retry the scan.' }, 503, 'Service Unavailable');
 }
 
+async function fetchReports(signal?: AbortSignal): Promise<unknown> {
+  const response = await fetch(DATA_URL, { signal });
+  signal?.throwIfAborted();
+  if (!response.ok)
+    return json(
+      { message: 'Radio contact lost. Retry the scan.' },
+      response.status,
+      response.statusText,
+    );
+  try {
+    return await response.json();
+  } catch {
+    signal?.throwIfAborted();
+    return json({ message: 'Corrupted transmission.' }, 500, 'Internal Server Error');
+  }
+}
+
 // Local GET-only API transport; not a general-purpose fetch polyfill.
-export async function mockFetch(input: string | URL, options: RequestInit = {}): Promise<Response> {
+export async function mockFetch(
+  input: string | URL,
+  options: RequestInit = {},
+  fakeError = false,
+): Promise<Response> {
   const url = new URL(input, 'http://mock.local');
   const signal = options.signal;
   await delay(MOCK_DELAY_MS, signal);
@@ -51,25 +72,13 @@ export async function mockFetch(input: string | URL, options: RequestInit = {}):
   const match = LOCATION_PATH.exec(url.pathname);
   if (!match) return json({ message: 'Unknown endpoint.' }, 404, 'Not Found');
 
-  const networkError = mockNetworkError();
-  if (networkError) return networkError;
-
-  const response = await fetch(DATA_URL, { signal });
-  signal?.throwIfAborted();
-  if (!response.ok)
-    return json(
-      { message: 'Radio contact lost. Retry the scan.' },
-      response.status,
-      response.statusText,
-    );
-  let data: unknown;
-  try {
-    data = await response.json();
-  } catch {
-    signal?.throwIfAborted();
-    return json({ message: 'Corrupted transmission.' }, 500, 'Internal Server Error');
+  if (fakeError) {
+    const networkError = mockNetworkError();
+    if (networkError) return networkError;
   }
-  signal?.throwIfAborted();
+
+  const data = await fetchReports(signal ?? undefined);
+  if (data instanceof Response) return data;
   if (!isReports(data) || data.some((report) => report.units !== 'metric')) {
     return json({ message: 'Corrupted transmission.' }, 500, 'Internal Server Error');
   }

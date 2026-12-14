@@ -38,7 +38,7 @@ export async function searchReport(
   const normalized = query.trim().toLowerCase();
   if (!normalized) throw new Error('Enter a sector name.');
   const reports = await requestJson(
-    mockFetch,
+    (url, options) => mockFetch(url, options, true),
     `/locations?${new URLSearchParams({ q: query, units })}`,
     isReports,
     signal,
