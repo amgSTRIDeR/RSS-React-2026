@@ -58,3 +58,10 @@ export const unitLabels: Record<Units, { temperature: string; wind: string; visi
     metric: { temperature: '°C', wind: 'km/h', visibility: 'km' },
     imperial: { temperature: '°F', wind: 'mph', visibility: 'mi' },
   };
+
+export type SavedAction =
+  | { type: 'add'; savedLocation: SavedLocation }
+  | { type: 'remove'; id: string }
+  | { type: 'refresh'; id: string }
+  | { type: 'success'; id: string; report: Report; fetchedAt: number }
+  | { type: 'error'; id: string; message: string };

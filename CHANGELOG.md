@@ -92,3 +92,46 @@
 - **Options considered:** Flat required fields vs an optional nested `weather` (as in `docs/TASK.md`). Criteria: what a saved item holds before its first successful fetch or after an error; which fields change on refetch.
 - **Decision & justification:** Optional `weather` — asked what an item in `error` holds: "nothing, `weather` must be an optional object". `fetchedAt` included — "to show when the data was last updated".
 - **TODO:** Show `fetchedAt` in the saved list (Feature 4).
+- _(Corrected: a saved item always has `weather` from the successful search; `error` marks a failed refetch while the old `weather` stays. `weather` stays optional to match the task's shape.)_
+
+## 2026-12-14 — Feature 4: useReducer for saved locations
+
+- **Options considered:** `useState` (update logic in each handler) vs `useReducer` (all updates in one reducer). Criteria: where the update logic lives, how to unit-test it. Reading: react.dev → useReducer, "Comparing useState and useReducer".
+- **Decision & justification:** `useReducer` — "everything in one place, easy to test, not tied directly to the button".
+- **Concepts explained:** reducer `(state, action) => newState`, action, `dispatch`.
+
+## 2026-12-14 — Feature 4: SavedAction type
+
+- **Did:** Student wrote `SavedAction`: `add`, `remove`, `refresh`, `success` (with `report` and `fetchedAt`), `error`.
+- **Decision & justification:** `success` carries the raw `Report` — "that's what we get from the API, it's logical to accept it". `fetchedAt` is set where the response arrives and passed in the action, so the reducer stays pure.
+- **Concepts explained:** a pure function; why `Date.now()` doesn't belong inside the reducer.
+
+## 2026-12-14 — Feature 4: savedReducer
+
+- **Did:** Student wrote `savedReducer` (all five actions) with `toSavedLocation` (Report → SavedLocation) and `initSaved` (reset items to `idle`, drop `error` on load).
+- **Decision & justification:**
+  - `success`/`error` are ignored unless the item is `loading` — "protects against a response for a location that is no longer waiting, e.g. removed during loading and added again".
+  - Response id/units check removed from the reducer — "rather the API layer's responsibility".
+  - `initSaved` — "after a reload the item would stay in `loading`, though the request no longer exists".
+- **TODO:** Abort a refetch when its item is removed (Feature 6).
+
+## 2026-12-14 — Feature 4: useSavedLocations hook
+
+- **Decision & justification:** `useReducer` lives in a custom `useSavedLocations` hook, not in `App` — "saved locations are a separate feature with its own state, actions and future side effects; App should compose the app, not hold the details of managing the collection". UI for the list comes first, the refetch request via `useEffect` after.
+
+## 2026-12-14 — Feature 4: saved-locations UI
+
+- **Did:** Student added a SAVE button to the report (disabled once saved), the `SavedSectors` list with `SavedSectorRow` (code, units, name, region, weather, last updated time, status/error) and a remove button; split `ReportPanel` into `ReportContent` and `ReportError`.
+- **TODO:** Refetch request via `useEffect` (Feature 6), then add the refresh button.
+
+## 2026-12-14 — Feature 6: per-row refetch effect
+
+- **Options considered:** (A) one effect in `useSavedLocations` watching the whole list vs (B) an effect in each row. Criteria: what happens to in-flight requests when the list changes; what removing an item does to its request. Reading: react.dev → useEffect (cleanup, dependencies), useCallback ("Preventing an Effect from firing too often").
+- **Decision & justification:** (B) — "each row manages its own request, so removing a location runs cleanup and aborts only its request, without interrupting or restarting the others". Closes the "abort refetch on remove" TODO.
+- **Student's explanation:** `onSuccess`/`onError` wrapped in `useCallback` — "React compares effect dependencies with `Object.is()`; a plain function inside the hook is recreated on every render; `useCallback` returns the same function until its dependencies change".
+- **Concepts explained:** `dispatch` from `useReducer` keeps the same identity across renders.
+
+## 2026-12-14 — Feature 6: refetch wired up
+
+- **Did:** Student added `useRefreshLocation` (per-row effect: runs `getReport` while `loading`, aborts in cleanup, ignores aborted responses), `onSuccess`/`onError` via `useCallback` in `useSavedLocations`, and a refresh button (disabled while loading).
+- **TODO:** Refetch errors can't be shown manually (random mock errors are search-only) — cover in tests.
