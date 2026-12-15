@@ -1,4 +1,5 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
+import type { UserEvent } from '@testing-library/user-event';
 import { vi } from 'vitest';
 import { getLocations, getReport, searchReport } from '../features/locations/api/locationsApi';
 import type { Units } from '../features/locations/model/types';
@@ -43,19 +44,17 @@ export function savedList() {
   return within(screen.getByRole('list', { name: /saved sectors/iu }));
 }
 
-export function submitSearch(query = 'Megaton', units: Units = 'metric') {
-  fireEvent.change(screen.getByLabelText(/find a sector/iu), {
-    target: { value: query },
-  });
-  fireEvent.change(screen.getByRole('combobox', { name: /units/iu }), {
-    target: { value: units },
-  });
-  fireEvent.click(screen.getByRole('button', { name: /^search$/iu }));
+export async function submitSearch(user: UserEvent, query = 'Megaton', units: Units = 'metric') {
+  const input = screen.getByLabelText(/find a sector/iu);
+  await user.clear(input);
+  await user.type(input, query);
+  await user.selectOptions(screen.getByRole('combobox', { name: /units/iu }), units);
+  await user.click(screen.getByRole('button', { name: /^search$/iu }));
 }
 
-export async function saveCurrent(name = 'Megaton') {
+export async function saveCurrent(user: UserEvent, name = 'Megaton') {
   await reportPanel().findByRole('heading', { name });
-  fireEvent.click(screen.getByRole('button', { name: /save sector/iu }));
+  await user.click(screen.getByRole('button', { name: /save sector/iu }));
 }
 
 export function refreshButton(name = 'Megaton') {

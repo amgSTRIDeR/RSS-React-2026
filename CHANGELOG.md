@@ -169,3 +169,10 @@
 
 - **Did:** Student moved fixtures to `src/test/fixtures.ts`, split reducer tests, added `readStorage` tests (missing key, valid, malformed JSON, invalid shape, storage unavailable) and `useLocalStorage` tests via `renderHook` (initial write, update, key change, no rewrite when unchanged, setItem throws). 45 tests; statements coverage 48%.
 - **Next:** integration tests in `App.test.tsx` with `locationsApi` mocked via `vi.mock`.
+
+## 2026-12-15 — Feature 8: App integration tests
+
+- **Did:** Student wrote `App.test.tsx` and `App.saved.test.tsx` with `locationsApi` mocked: search (loading via a deferred promise, units, empty input, error + RETRY, abort of a previous search and on unmount), saved sectors (save, duplicate, remove, persistence, refresh success/error, independent refreshes, abort on remove), Error Boundary (fallback, logging, TRY AGAIN keeps saved data). 56 tests; statements coverage 62%.
+- **Student's explanation:** rejecting the promise after unmount "simulates a request failing after the component is unmounted"; the actual proof of cleanup is `signal.aborted === true`.
+- **Decision & justification:** switch from `fireEvent` to `userEvent` — "closer to user behaviour".
+- **TODO:** Exclude `src/test/**` from coverage; API chain tests.

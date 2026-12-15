@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { StrictMode } from 'react';
 import { App } from './App';
@@ -30,6 +31,7 @@ afterEach(() => {
 
 describe('App: search', () => {
   it('loads a report after submitting the search', async () => {
+    const user = userEvent.setup();
     const pending = deferred<Report>();
     vi.mocked(searchReport).mockReturnValueOnce(pending.promise);
 
@@ -41,7 +43,7 @@ describe('App: search', () => {
     expect(searchReport).not.toHaveBeenCalled();
     expect(getLocations).toHaveBeenCalled();
 
-    submitSearch();
+    await submitSearch(user);
     expect(reportPanel().getByText(/receiving field report/iu)).toBeVisible();
     expect(searchReport).toHaveBeenCalledTimes(1);
     expect(searchReport).toHaveBeenCalledWith('Megaton', 'metric', expect.any(AbortSignal));
@@ -58,13 +60,12 @@ describe('App: search', () => {
   });
 
   it('does not submit an empty search', async () => {
-    await act(async () => {
-      render(<App />);
-      await Promise.resolve();
-    });
-    fireEvent.change(screen.getByLabelText(/find a sector/iu), {
-      target: { value: '   ' },
-    });
+    const user = userEvent.setup();
+    render(<App />);
+    const input = screen.getByLabelText(/find a sector/iu);
+    await user.clear(input);
+    expect(screen.getByRole('button', { name: /^search$/iu })).toBeDisabled();
+    await user.type(input, '   ');
 
     expect(screen.getByRole('button', { name: /^search$/iu })).toBeDisabled();
     expect(searchReport).not.toHaveBeenCalled();
@@ -73,6 +74,7 @@ describe('App: search', () => {
 
 describe('App: units', () => {
   it('requests and displays imperial units', async () => {
+    const user = userEvent.setup();
     vi.mocked(searchReport).mockResolvedValueOnce(
       makeReport({
         units: 'imperial',
@@ -83,7 +85,7 @@ describe('App: units', () => {
     );
 
     render(<App />);
-    submitSearch('Megaton', 'imperial');
+    await submitSearch(user, 'Megaton', 'imperial');
 
     expect(await reportPanel().findByRole('heading', { name: 'Megaton' })).toBeVisible();
     expect(screen.getByRole('region', { name: /surface report/iu })).toHaveTextContent(
@@ -95,12 +97,13 @@ describe('App: units', () => {
 
 describe('App: search errors', () => {
   it('shows an error and retries the same request', async () => {
+    const user = userEvent.setup();
     vi.mocked(searchReport).mockRejectedValueOnce(new Error('Radio contact lost.'));
     render(<App />);
-    submitSearch();
+    await submitSearch(user);
 
     expect(await reportPanel().findByRole('alert')).toHaveTextContent('Radio contact lost.');
-    fireEvent.click(reportPanel().getByRole('button', { name: /retry/iu }));
+    await user.click(reportPanel().getByRole('button', { name: /retry/iu }));
 
     expect(await reportPanel().findByRole('heading', { name: 'Megaton' })).toBeVisible();
     expect(reportPanel().queryByRole('alert')).toBeNull();
@@ -111,16 +114,17 @@ describe('App: search errors', () => {
 
 describe('App: search cancellation', () => {
   it('aborts the previous search and ignores its late response', async () => {
+    const user = userEvent.setup();
     const pending = deferred<Report>();
     vi.mocked(searchReport)
       .mockReturnValueOnce(pending.promise)
       .mockResolvedValueOnce(makeDiamondReport());
 
     render(<App />);
-    submitSearch();
+    await submitSearch(user);
     const signal = vi.mocked(searchReport).mock.calls[0]?.[2];
     expect(signal?.aborted).toBe(false);
-    submitSearch('Diamond City');
+    await submitSearch(user, 'Diamond City');
 
     expect(await reportPanel().findByRole('heading', { name: 'Diamond City' })).toBeVisible();
     expect(signal?.aborted).toBe(true);
@@ -135,10 +139,11 @@ describe('App: search cancellation', () => {
   });
 
   it('aborts an unfinished search when unmounted', async () => {
+    const user = userEvent.setup();
     const pending = deferred<Report>();
     vi.mocked(searchReport).mockReturnValueOnce(pending.promise);
     const view = render(<App />);
-    submitSearch();
+    await submitSearch(user);
     const signal = vi.mocked(searchReport).mock.calls[0]?.[2];
 
     view.unmount();
@@ -153,12 +158,13 @@ describe('App: search cancellation', () => {
 
 describe('App: Error Boundary', () => {
   it('logs a render error and restores the report without losing saved sectors', async () => {
+    const user = userEvent.setup();
     const log = vi.spyOn(console, 'error').mockImplementation(() => {});
     render(<App />);
-    submitSearch();
-    await saveCurrent();
+    await submitSearch(user);
+    await saveCurrent(user);
 
-    fireEvent.click(screen.getByRole('button', { name: /test error boundary/iu }));
+    await user.click(screen.getByRole('button', { name: /test error boundary/iu }));
 
     expect(await screen.findByText(/terminal offline/iu)).toBeVisible();
     expect(savedList().getByRole('button', { name: /remove megaton/iu })).toBeVisible();
@@ -168,7 +174,7 @@ describe('App: Error Boundary', () => {
       expect.any(String),
     );
 
-    fireEvent.click(screen.getByRole('button', { name: /try again/iu }));
+    await user.click(screen.getByRole('button', { name: /try again/iu }));
 
     expect(await reportPanel().findByRole('heading', { name: 'Megaton' })).toBeVisible();
     expect(screen.queryByText(/terminal offline/iu)).toBeNull();

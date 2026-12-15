@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { getReport, searchReport } from '../features/locations/api/locationsApi';
@@ -32,35 +33,36 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function renderAndSave() {
+async function renderAndSave(user: UserEvent) {
   render(<App />);
-  submitSearch();
-  await saveCurrent();
+  await submitSearch(user);
+  await saveCurrent(user);
 }
 
-async function renderTwoSaved() {
-  await renderAndSave();
+async function renderTwoSaved(user: UserEvent) {
+  await renderAndSave(user);
   vi.mocked(searchReport).mockResolvedValueOnce(makeDiamondReport());
-  submitSearch('Diamond City');
-  await saveCurrent('Diamond City');
+  await submitSearch(user, 'Diamond City');
+  await saveCurrent(user, 'Diamond City');
 }
 
 describe('App: saved sectors', () => {
   it('saves a sector, prevents a duplicate id and removes it', async () => {
-    await renderAndSave();
+    const user = userEvent.setup();
+    await renderAndSave(user);
     expect(refreshButton()).toBeVisible();
     expect(screen.getByRole('button', { name: /sector saved/iu })).toBeDisabled();
     expect(readSaved()).toMatchObject([{ id: 'megaton', status: 'idle' }]);
 
     vi.mocked(searchReport).mockResolvedValueOnce(makeReport({ units: 'imperial' }));
-    submitSearch('Megaton', 'imperial');
+    await submitSearch(user, 'Megaton', 'imperial');
     await reportPanel().findByRole('heading', { name: 'Megaton' });
 
     expect(screen.getByRole('button', { name: /sector saved/iu })).toBeDisabled();
     expect(readSaved()).toMatchObject([{ id: 'megaton', units: 'metric' }]);
     expect(savedList().getAllByRole('listitem')).toHaveLength(1);
 
-    fireEvent.click(removeButton());
+    await user.click(removeButton());
 
     expect(screen.getByText(/no saved sectors/iu)).toBeVisible();
     expect(readSaved()).toEqual([]);
@@ -89,12 +91,13 @@ describe('App: persistence', () => {
 
 describe('App: refresh success', () => {
   it('keeps previous data during loading and then saves the new report', async () => {
-    await renderAndSave();
+    const user = userEvent.setup();
+    await renderAndSave(user);
     const pending = deferred<Report>();
     vi.mocked(getReport).mockReturnValueOnce(pending.promise);
     const row = savedRow();
 
-    fireEvent.click(refreshButton());
+    await user.click(refreshButton());
 
     expect(refreshButton()).toBeDisabled();
     expect(within(row).getByRole('status')).toBeVisible();
@@ -117,19 +120,20 @@ describe('App: refresh success', () => {
 
 describe('App: refresh error', () => {
   it('preserves old weather after an error and allows retry', async () => {
-    await renderAndSave();
+    const user = userEvent.setup();
+    await renderAndSave(user);
     vi.mocked(getReport)
       .mockRejectedValueOnce(new Error('Radio contact lost.'))
       .mockResolvedValueOnce(makeReport({ temperature: 35 }));
 
-    fireEvent.click(refreshButton());
+    await user.click(refreshButton());
 
     expect(await within(savedRow()).findByRole('alert')).toHaveTextContent('Radio contact lost.');
     expect(savedRow()).toHaveTextContent(/32\s*°C/u);
     expect(refreshButton()).toBeEnabled();
     expect(readSaved()).toMatchObject([{ weather: { temperature: 32 }, status: 'idle' }]);
 
-    fireEvent.click(refreshButton());
+    await user.click(refreshButton());
     await waitFor(() => {
       expect(savedRow()).toHaveTextContent(/35\s*°C/u);
     });
@@ -141,13 +145,14 @@ describe('App: refresh error', () => {
 
 describe('App: independent refreshes', () => {
   it('refreshes two locations independently without restarting requests', async () => {
-    await renderTwoSaved();
+    const user = userEvent.setup();
+    await renderTwoSaved(user);
     const megaton = deferred<Report>();
     const diamond = deferred<Report>();
     vi.mocked(getReport).mockReturnValueOnce(megaton.promise).mockReturnValueOnce(diamond.promise);
 
-    fireEvent.click(refreshButton());
-    fireEvent.click(refreshButton('Diamond City'));
+    await user.click(refreshButton());
+    await user.click(refreshButton('Diamond City'));
     const signal = vi.mocked(getReport).mock.calls[0]?.[2];
     expect(refreshButton()).toBeDisabled();
     expect(refreshButton('Diamond City')).toBeDisabled();
@@ -177,14 +182,15 @@ describe('App: independent refreshes', () => {
 
 describe('App: refresh cancellation', () => {
   it('aborts a removed row and ignores the late response', async () => {
-    await renderAndSave();
+    const user = userEvent.setup();
+    await renderAndSave(user);
     const pending = deferred<Report>();
     vi.mocked(getReport).mockReturnValueOnce(pending.promise);
 
-    fireEvent.click(refreshButton());
+    await user.click(refreshButton());
     const signal = vi.mocked(getReport).mock.calls[0]?.[2];
     expect(signal?.aborted).toBe(false);
-    fireEvent.click(removeButton());
+    await user.click(removeButton());
     expect(signal?.aborted).toBe(true);
 
     await act(async () => {
