@@ -1,64 +1,178 @@
-import { render, screen } from '@testing-library/react';
-import { vi } from 'vitest';
+// @vitest-environment jsdom
+
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { App } from './App';
+import { getLocations, searchReport } from '../features/locations/api/locationsApi';
+import type { Report } from '../features/locations/model/types';
+import { makeReport } from '../test/fixtures';
+import {
+  deferred,
+  makeDiamondReport,
+  reportPanel,
+  resetAppMocks,
+  savedList,
+  saveCurrent,
+  submitSearch,
+} from '../test/appTestUtils';
 
-vi.mock('../mocks/mockFetch', () => ({
-  mockFetch: vi.fn(() =>
-    Promise.resolve(
-      new Response(
-        JSON.stringify([
-          {
-            id: 'megaton',
-            name: 'Megaton',
-            region: 'Capital Wasteland',
-            code: 'CW-07',
-            temperature: 32,
-            weather: 'Dust haze',
-            wind: 28,
-            visibility: 3,
-            radiation: 18,
-            contamination: 37,
-            threats: [],
-            units: 'metric',
-          },
-          {
-            id: 'diamond-city',
-            name: 'Diamond City',
-            region: 'The Commonwealth',
-            code: 'CM-12',
-            temperature: 23,
-            weather: 'Clear skies',
-            wind: 12,
-            visibility: 9,
-            radiation: 3,
-            contamination: 12,
-            threats: [],
-            units: 'metric',
-          },
-        ]),
-        {
-          status: 200,
-          headers: { 'Content-Type': 'application/json' },
-        },
-      ),
-    ),
-  ),
-}));
+vi.mock('../features/locations/api/locationsApi');
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
-describe('App', () => {
-  it('renders the starting heading', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /WASTELAND INTEL/iu })).toBeInTheDocument();
+beforeEach(() => {
+  resetAppMocks();
+});
+
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
+
+describe('App: search', () => {
+  it('loads a report after submitting the search', async () => {
+    const pending = deferred<Report>();
+    vi.mocked(searchReport).mockReturnValueOnce(pending.promise);
+
+    render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    );
+    expect(searchReport).not.toHaveBeenCalled();
+    expect(getLocations).toHaveBeenCalled();
+
+    submitSearch();
+    expect(reportPanel().getByText(/receiving field report/iu)).toBeVisible();
+    expect(searchReport).toHaveBeenCalledTimes(1);
+    expect(searchReport).toHaveBeenCalledWith('Megaton', 'metric', expect.any(AbortSignal));
+
+    await act(async () => {
+      pending.resolve(makeReport());
+      await pending.promise;
+    });
+
+    expect(reportPanel().getByRole('heading', { name: 'Megaton' })).toBeVisible();
+    expect(reportPanel().getByText(/dust storm/iu)).toBeVisible();
+    expect(reportPanel().getByText('Raiders')).toBeVisible();
+    expect(reportPanel().queryByText(/receiving field report/iu)).toBeNull();
   });
 
-  it('shows available sectors as autosuggestions', async () => {
-    render(<App />);
+  it('does not submit an empty search', async () => {
+    await act(async () => {
+      render(<App />);
+      await Promise.resolve();
+    });
+    fireEvent.change(screen.getByLabelText(/find a sector/iu), {
+      target: { value: '   ' },
+    });
 
-    const input = screen.getByRole('combobox', { name: /find a sector/iu });
-    expect(input).toHaveAttribute('list', 'sector-options');
-    expect(await screen.findByText('Megaton')).toBeInTheDocument();
-    expect(screen.getByText('Diamond City')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^search$/iu })).toBeDisabled();
+    expect(searchReport).not.toHaveBeenCalled();
+  });
+});
+
+describe('App: units', () => {
+  it('requests and displays imperial units', async () => {
+    vi.mocked(searchReport).mockResolvedValueOnce(
+      makeReport({
+        units: 'imperial',
+        temperature: 89.6,
+        wind: 17.4,
+        visibility: 3.1,
+      }),
+    );
+
+    render(<App />);
+    submitSearch('Megaton', 'imperial');
+
+    expect(await reportPanel().findByRole('heading', { name: 'Megaton' })).toBeVisible();
+    expect(screen.getByRole('region', { name: /surface report/iu })).toHaveTextContent(
+      /89\.6\s*°F/u,
+    );
+    expect(searchReport).toHaveBeenCalledWith('Megaton', 'imperial', expect.any(AbortSignal));
+  });
+});
+
+describe('App: search errors', () => {
+  it('shows an error and retries the same request', async () => {
+    vi.mocked(searchReport).mockRejectedValueOnce(new Error('Radio contact lost.'));
+    render(<App />);
+    submitSearch();
+
+    expect(await reportPanel().findByRole('alert')).toHaveTextContent('Radio contact lost.');
+    fireEvent.click(reportPanel().getByRole('button', { name: /retry/iu }));
+
+    expect(await reportPanel().findByRole('heading', { name: 'Megaton' })).toBeVisible();
+    expect(reportPanel().queryByRole('alert')).toBeNull();
+    expect(searchReport).toHaveBeenCalledTimes(2);
+    expect(searchReport).toHaveBeenLastCalledWith('Megaton', 'metric', expect.any(AbortSignal));
+  });
+});
+
+describe('App: search cancellation', () => {
+  it('aborts the previous search and ignores its late response', async () => {
+    const pending = deferred<Report>();
+    vi.mocked(searchReport)
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(makeDiamondReport());
+
+    render(<App />);
+    submitSearch();
+    const signal = vi.mocked(searchReport).mock.calls[0]?.[2];
+    expect(signal?.aborted).toBe(false);
+    submitSearch('Diamond City');
+
+    expect(await reportPanel().findByRole('heading', { name: 'Diamond City' })).toBeVisible();
+    expect(signal?.aborted).toBe(true);
+
+    await act(async () => {
+      pending.resolve(makeReport());
+      await pending.promise;
+    });
+
+    expect(reportPanel().getByRole('heading', { name: 'Diamond City' })).toBeVisible();
+    expect(reportPanel().queryByRole('heading', { name: 'Megaton' })).toBeNull();
+  });
+
+  it('aborts an unfinished search when unmounted', async () => {
+    const pending = deferred<Report>();
+    vi.mocked(searchReport).mockReturnValueOnce(pending.promise);
+    const view = render(<App />);
+    submitSearch();
+    const signal = vi.mocked(searchReport).mock.calls[0]?.[2];
+
+    view.unmount();
+    expect(signal?.aborted).toBe(true);
+
+    await act(async () => {
+      pending.reject(new Error('Late error'));
+      await expect(pending.promise).rejects.toThrow('Late error');
+    });
+  });
+});
+
+describe('App: Error Boundary', () => {
+  it('logs a render error and restores the report without losing saved sectors', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(<App />);
+    submitSearch();
+    await saveCurrent();
+
+    fireEvent.click(screen.getByRole('button', { name: /test error boundary/iu }));
+
+    expect(await screen.findByText(/terminal offline/iu)).toBeVisible();
+    expect(savedList().getByRole('button', { name: /remove megaton/iu })).toBeVisible();
+    expect(log).toHaveBeenCalledWith(
+      'Terminal rendering error:',
+      expect.any(Error),
+      expect.any(String),
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /try again/iu }));
+
+    expect(await reportPanel().findByRole('heading', { name: 'Megaton' })).toBeVisible();
+    expect(screen.queryByText(/terminal offline/iu)).toBeNull();
+    expect(savedList().getByRole('button', { name: /remove megaton/iu })).toBeVisible();
+    expect(searchReport).toHaveBeenCalledTimes(1);
   });
 });
