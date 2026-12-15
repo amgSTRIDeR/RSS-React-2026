@@ -1,0 +1,165 @@
+.scene {
+  position: fixed;
+  inset: 0;
+  background:
+    linear-gradient(180deg, #17170e38, transparent 24%, transparent 74%, #060e08ce),
+    url('./assets/expedition.webp') center 54%/cover no-repeat;
+  z-index: 0;
+}
+
+.game {
+  min-height: 100dvh;
+  padding: 16px clamp(18px, 3vw, 48px) 18px;
+  display: flex;
+  flex-direction: column;
+  max-width: 1920px;
+  margin: auto;
+  z-index: 1;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  min-height: 60px;
+  text-shadow:
+    1px 2px 0 #10200b,
+    -1px -1px 0 #10200b;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.vault-number {
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  color: #103006;
+  width: 58px;
+  height: 58px;
+  clip-path: polygon(
+    39% 0,
+    61% 0,
+    66% 13%,
+    80% 7%,
+    94% 21%,
+    87% 35%,
+    100% 39%,
+    100% 61%,
+    87% 66%,
+    94% 80%,
+    80% 94%,
+    66% 87%,
+    61% 100%,
+    39% 100%,
+    34% 87%,
+    20% 94%,
+    6% 80%,
+    13% 66%,
+    0 61%,
+    0 39%,
+    13% 34%,
+    6% 20%,
+    20% 6%,
+    34% 13%
+  );
+  font-size: 30px;
+  font-weight: 900;
+  text-shadow: none;
+}
+
+.brand strong,
+.brand span {
+  display: block;
+  font-weight: 900;
+}
+
+.brand strong {
+  font-size: 23px;
+}
+
+.brand span {
+  font-size: 12px;
+  letter-spacing: 1.5px;
+}
+
+.hud h1 {
+  font-size: clamp(24px, 3.1vw, 43px);
+  font-weight: 900;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.hud-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(290px, 340px) 1fr minmax(246px, 290px);
+  align-items: start;
+  gap: 18px;
+  flex: 1;
+  padding-top: 42px;
+  padding-bottom: 24px;
+}
+
+.bottom-hud {
+  display: grid;
+  grid-template-columns: 1fr minmax(240px, 420px) 1fr;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: #cdfbc7;
+  text-shadow: 0 1px 3px #000;
+}
+
+.location-hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #051509e8;
+  border: 2px solid var(--green);
+  border-radius: 7px;
+  padding: 12px;
+  color: var(--green);
+  box-shadow: 0 0 9px #35ff2444;
+}
+
+.location-hud strong {
+  font-size: 23px;
+  text-transform: uppercase;
+}
+
+.location-hud span:last-child {
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.location-hud .glyph {
+  font-size: 23px;
+}
+
+.bottom-hud button {
+  justify-self: end;
+  background: #07180bba;
+  border: 1px solid #437c40;
+  border-radius: 4px;
+  padding: 8px;
+  color: #bfefb8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.view {
+  min-height: 200px;
+}

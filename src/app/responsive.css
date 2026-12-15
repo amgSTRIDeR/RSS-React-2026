@@ -1,0 +1,101 @@
+@media (min-width: 1600px) {
+  .workspace {
+    grid-template-columns: 370px 1fr 310px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .workspace {
+    grid-template-columns: minmax(275px, 320px) 1fr minmax(220px, 250px);
+    gap: 10px;
+  }
+  .game {
+    padding-inline: 16px;
+  }
+  .hud h1 {
+    font-size: 29px;
+  }
+  .panel {
+    padding-inline: 11px;
+  }
+}
+
+@media (max-width: 760px) {
+  .game {
+    padding: 12px;
+    gap: 0;
+  }
+  .scene {
+    background-position: 59% center;
+    opacity: 0.92;
+  }
+  .hud {
+    gap: 6px;
+    min-height: 48px;
+  }
+  .vault-number {
+    width: 42px;
+    height: 42px;
+    font-size: 23px;
+  }
+  .brand strong {
+    font-size: 14px;
+  }
+  .brand span {
+    font-size: 9px;
+  }
+  .brand {
+    gap: 4px;
+  }
+  .hud h1 {
+    font-size: 21px;
+    line-height: 1;
+  }
+  .hud-status {
+    font-size: 10px;
+  }
+  .hud-status .glyph {
+    display: none;
+  }
+  .workspace {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    padding-top: 10px;
+    padding-bottom: 15px;
+  }
+  .view {
+    order: 0;
+    height: 200px;
+    min-height: 200px;
+    width: 100%;
+  }
+  .archive {
+    order: 1;
+    width: 100%;
+  }
+  .report {
+    order: 2;
+    width: 100%;
+  }
+  .saved-list {
+    max-height: 210px;
+  }
+  .panel-title {
+    font-size: 23px;
+  }
+  .bottom-hud {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .location-hud {
+    grid-column: 1/-1;
+    grid-row: 1;
+  }
+  .bottom-hud button {
+    font-size: 10px;
+  }
+  .weather strong {
+    font-size: 52px;
+  }
+}

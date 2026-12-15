@@ -1,0 +1,28 @@
+services:
+  app-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+
+    working_dir: /app
+
+    command: sleep infinity
+
+    init: true
+
+    ports:
+      - '5173:5173' # vite dev (run: pnpm dev --host)
+      - '4173:4173' # vite preview
+
+    volumes:
+      - .:/app
+      - app_node_modules:/app/node_modules
+      - claude_config:/root/.claude
+
+    environment:
+      NODE_ENV: development
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: '0'
+
+volumes:
+  app_node_modules:
+  claude_config:

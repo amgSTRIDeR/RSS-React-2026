@@ -1,0 +1,444 @@
+[
+  {
+    "id": "megaton",
+    "name": "Megaton",
+    "region": "Capital Wasteland",
+    "code": "CW-07",
+    "temperature": 32,
+    "weather": "Dust haze",
+    "wind": 28,
+    "visibility": 3,
+    "radiation": 18,
+    "contamination": 37,
+    "threats": [
+      {
+        "name": "Raiders",
+        "detail": "Movement near the outer perimeter",
+        "severity": "moderate",
+        "kind": "raider"
+      },
+      {
+        "name": "Radroaches",
+        "detail": "Infestation in abandoned structures",
+        "severity": "low",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "diamond-city",
+    "name": "Diamond City",
+    "region": "The Commonwealth",
+    "code": "CM-12",
+    "temperature": 23,
+    "weather": "Clear skies",
+    "wind": 12,
+    "visibility": 9,
+    "radiation": 3,
+    "contamination": 12,
+    "threats": [
+      {
+        "name": "Raiders",
+        "detail": "Sporadic activity outside the walls",
+        "severity": "low",
+        "kind": "raider"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "glowing-sea",
+    "name": "Glowing Sea",
+    "region": "The Commonwealth",
+    "code": "CM-99",
+    "temperature": 39,
+    "weather": "Radiation storm",
+    "wind": 62,
+    "visibility": 1,
+    "radiation": 86,
+    "contamination": 94,
+    "threats": [
+      {
+        "name": "Deathclaws",
+        "detail": "Multiple large creatures detected",
+        "severity": "critical",
+        "kind": "creature"
+      },
+      {
+        "name": "Feral ghouls",
+        "detail": "Hostile movement in irradiated ruins",
+        "severity": "high",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "new-vegas",
+    "name": "New Vegas",
+    "region": "Mojave Wasteland",
+    "code": "MJ-01",
+    "temperature": 41,
+    "weather": "Extreme heat",
+    "wind": 15,
+    "visibility": 10,
+    "radiation": 8,
+    "contamination": 18,
+    "threats": [
+      {
+        "name": "Fiends",
+        "detail": "Armed patrols outside the Strip",
+        "severity": "moderate",
+        "kind": "raider"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "quincy",
+    "name": "Quincy",
+    "region": "The Commonwealth",
+    "code": "CM-28",
+    "temperature": 19,
+    "weather": "Acid rain (fictional)",
+    "wind": 36,
+    "visibility": 2,
+    "radiation": 42,
+    "contamination": 68,
+    "threats": [
+      {
+        "name": "Gunners",
+        "detail": "Heavy armed presence in the ruins",
+        "severity": "high",
+        "kind": "raider"
+      },
+      {
+        "name": "Feral ghouls",
+        "detail": "Detected near the railway",
+        "severity": "moderate",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "vault-33",
+    "name": "Vault 33",
+    "region": "California Wasteland",
+    "code": "CA-33",
+    "temperature": 26,
+    "weather": "Sunny",
+    "wind": 7,
+    "visibility": 12,
+    "radiation": 1,
+    "contamination": 4,
+    "threats": [],
+    "units": "metric"
+  },
+  {
+    "id": "goodneighbor",
+    "name": "Goodneighbor",
+    "region": "The Commonwealth",
+    "code": "CM-15",
+    "temperature": 22,
+    "weather": "Overcast",
+    "wind": 9,
+    "visibility": 7,
+    "radiation": 7,
+    "contamination": 23,
+    "threats": [
+      {
+        "name": "Raiders",
+        "detail": "Scattered activity in the surrounding streets",
+        "severity": "moderate",
+        "kind": "raider"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "sanctuary-hills",
+    "name": "Sanctuary Hills",
+    "region": "The Commonwealth",
+    "code": "CM-03",
+    "temperature": 18,
+    "weather": "Light rain",
+    "wind": 11,
+    "visibility": 8,
+    "radiation": 2,
+    "contamination": 8,
+    "threats": [
+      {
+        "name": "Radroaches",
+        "detail": "Small nests in abandoned homes",
+        "severity": "low",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "lexington",
+    "name": "Lexington",
+    "region": "The Commonwealth",
+    "code": "CM-17",
+    "temperature": 24,
+    "weather": "Dust haze",
+    "wind": 19,
+    "visibility": 4,
+    "radiation": 24,
+    "contamination": 44,
+    "threats": [
+      {
+        "name": "Feral ghouls",
+        "detail": "Movement inside ruined buildings",
+        "severity": "high",
+        "kind": "creature"
+      },
+      {
+        "name": "Raiders",
+        "detail": "Activity near the old factory",
+        "severity": "moderate",
+        "kind": "raider"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "salem",
+    "name": "Salem",
+    "region": "The Commonwealth",
+    "code": "CM-42",
+    "temperature": 14,
+    "weather": "Coastal fog",
+    "wind": 26,
+    "visibility": 1.5,
+    "radiation": 12,
+    "contamination": 28,
+    "threats": [
+      {
+        "name": "Mirelurks",
+        "detail": "Shell tracks along the shoreline",
+        "severity": "high",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "far-harbor",
+    "name": "Far Harbor",
+    "region": "The Island",
+    "code": "IS-01",
+    "temperature": 9,
+    "weather": "Dense fog",
+    "wind": 31,
+    "visibility": 0.5,
+    "radiation": 34,
+    "contamination": 62,
+    "threats": [
+      {
+        "name": "Fog crawlers",
+        "detail": "Large shapes detected in the fog",
+        "severity": "critical",
+        "kind": "creature"
+      },
+      {
+        "name": "Anglers",
+        "detail": "Movement near coastal pools",
+        "severity": "high",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "nuka-world",
+    "name": "Nuka-World",
+    "region": "Nuka-World",
+    "code": "NW-01",
+    "temperature": 29,
+    "weather": "Sunny",
+    "wind": 16,
+    "visibility": 8,
+    "radiation": 16,
+    "contamination": 31,
+    "threats": [
+      {
+        "name": "Raiders",
+        "detail": "Several hostile groups reported",
+        "severity": "high",
+        "kind": "raider"
+      },
+      {
+        "name": "Bloodworms",
+        "detail": "Activity in dry soil",
+        "severity": "moderate",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "rivet-city",
+    "name": "Rivet City",
+    "region": "Capital Wasteland",
+    "code": "CW-14",
+    "temperature": 25,
+    "weather": "Cloudy",
+    "wind": 22,
+    "visibility": 6,
+    "radiation": 14,
+    "contamination": 25,
+    "threats": [
+      {
+        "name": "Mirelurks",
+        "detail": "Activity along the riverbank",
+        "severity": "moderate",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "tenpenny-tower",
+    "name": "Tenpenny Tower",
+    "region": "Capital Wasteland",
+    "code": "CW-21",
+    "temperature": 27,
+    "weather": "Clear skies",
+    "wind": 14,
+    "visibility": 12,
+    "radiation": 5,
+    "contamination": 11,
+    "threats": [
+      {
+        "name": "Feral ghouls",
+        "detail": "Isolated sightings beyond the perimeter",
+        "severity": "moderate",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "underworld",
+    "name": "Underworld",
+    "region": "Capital Wasteland",
+    "code": "CW-30",
+    "temperature": 16,
+    "weather": "Overcast",
+    "wind": 8,
+    "visibility": 5,
+    "radiation": 31,
+    "contamination": 46,
+    "threats": [
+      {
+        "name": "Super mutants",
+        "detail": "Hostile activity in nearby ruins",
+        "severity": "high",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "paradise-falls",
+    "name": "Paradise Falls",
+    "region": "Capital Wasteland",
+    "code": "CW-33",
+    "temperature": 30,
+    "weather": "Dust haze",
+    "wind": 24,
+    "visibility": 3,
+    "radiation": 20,
+    "contamination": 35,
+    "threats": [
+      {
+        "name": "Raiders",
+        "detail": "Armed groups near abandoned structures",
+        "severity": "high",
+        "kind": "raider"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "goodsprings",
+    "name": "Goodsprings",
+    "region": "Mojave Wasteland",
+    "code": "MJ-04",
+    "temperature": 34,
+    "weather": "Sunny",
+    "wind": 17,
+    "visibility": 14,
+    "radiation": 2,
+    "contamination": 6,
+    "threats": [],
+    "units": "metric"
+  },
+  {
+    "id": "novac",
+    "name": "Novac",
+    "region": "Mojave Wasteland",
+    "code": "MJ-11",
+    "temperature": 36,
+    "weather": "Clear skies",
+    "wind": 21,
+    "visibility": 11,
+    "radiation": 9,
+    "contamination": 17,
+    "threats": [
+      {
+        "name": "Feral ghouls",
+        "detail": "Sporadic sightings outside the settlement",
+        "severity": "low",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "nipton",
+    "name": "Nipton",
+    "region": "Mojave Wasteland",
+    "code": "MJ-18",
+    "temperature": 43,
+    "weather": "Dust storm",
+    "wind": 51,
+    "visibility": 1,
+    "radiation": 29,
+    "contamination": 57,
+    "threats": [
+      {
+        "name": "Radscorpions",
+        "detail": "Burrowing activity on the outskirts",
+        "severity": "high",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  },
+  {
+    "id": "quarry-junction",
+    "name": "Quarry Junction",
+    "region": "Mojave Wasteland",
+    "code": "MJ-27",
+    "temperature": 38,
+    "weather": "Dry and windy",
+    "wind": 34,
+    "visibility": 5,
+    "radiation": 17,
+    "contamination": 33,
+    "threats": [
+      {
+        "name": "Deathclaws",
+        "detail": "Multiple large creatures in the quarry",
+        "severity": "critical",
+        "kind": "creature"
+      }
+    ],
+    "units": "metric"
+  }
+]
