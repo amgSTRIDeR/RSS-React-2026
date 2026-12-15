@@ -176,3 +176,17 @@
 - **Student's explanation:** rejecting the promise after unmount "simulates a request failing after the component is unmounted"; the actual proof of cleanup is `signal.aborted === true`.
 - **Decision & justification:** switch from `fireEvent` to `userEvent` — "closer to user behaviour".
 - **TODO:** Exclude `src/test/**` from coverage; API chain tests.
+
+## 2026-12-15 — Feature 8: API chain and hook tests
+
+- **Did:** Student switched App tests to `userEvent`; added `requestJson` tests (fake transport: success + signal forwarding, error message / HTTP status fallback, malformed JSON, failed validation, abort), `mockFetch` tests (fake timers for the delay, filtering, by id, 404, imperial conversion, 405, invalid units, unknown endpoint) and `useSearchReport` tests. 87 tests; statements 85.1% (82.5% with `src/test/**` excluded); all thresholds met.
+- **Decision & justification:** stop adding tests — "coverage is above 80%". `locationsApi` (`searchReport` messages) and random mock errors stay without direct tests.
+- **TODO:** Exclude `src/test/**` from coverage; deploy and add the link to the PR.
+
+## 2026-12-15 — Session reconciliation
+
+- `useState` vs `useReducer` — decided (`useReducer`, 2026-12-14).
+- Error Boundary design — decided (per-panel boundaries, TRY AGAIN, 2026-12-14).
+- Testing strategy — decided (A + C mocking, `userEvent`, 2026-12-14/15).
+- Custom-hook boundary — decided (`useSearchReport`, `useSavedLocations`, `useLocalStorage`, `useRefreshLocation`).
+- `useEffect` correctness — decided (search and refetch via effects with abort in cleanup, 2026-12-14).
