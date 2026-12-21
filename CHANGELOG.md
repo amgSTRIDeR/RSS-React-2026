@@ -47,3 +47,11 @@
 - **Decision & justification:** Object config — "Навигационная структура читается как единый конфиг, удобно видеть loaders и children".
 - **Concepts explained:** createBrowserRouter enables Data mode, while a route object can declare element, loader, errorElement, and nested children.
 - **TODO:** Create the smallest route shell, then add a first unit test for route rendering.
+
+## 2026-12-21 — Feature 2: router and nested layout
+
+- **Did:** Added the SPA router with a shared layout; the root route redirects to `/page/1`, and `/page/:page` renders the catalog page inside the layout.
+- **Options considered:** A shared layout with an `Outlet` versus separate layouts for each route; a single route shell was chosen to keep navigation and layout consistent across child routes.
+- **Decision & justification:** Implemented the nested layout using React Router object configuration and `Outlet`, following the previously recorded router, data-mode, and route configuration choices.
+- **Concepts explained:** `createBrowserRouter` creates the SPA data router, `RouterProvider` supplies it to the app, and `Outlet` renders the matched child route within `AppLayout`.
+- **TODO:** Implement the remaining catalog features and replace the starter unit test with routing-focused tests.
