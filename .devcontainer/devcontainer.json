@@ -1,0 +1,31 @@
+{
+  "name": "RSS React 2026",
+
+  "dockerComposeFile": "../docker-compose.dev.yml",
+  "service": "app-dev",
+  "workspaceFolder": "/app",
+  "remoteUser": "root",
+  "updateRemoteUserUID": false,
+
+  "overrideCommand": false,
+  "shutdownAction": "stopCompose",
+
+  "forwardPorts": [5173, 4173],
+
+  "waitFor": "postCreateCommand",
+
+  "postCreateCommand": "pnpm install --frozen-lockfile",
+
+  "customizations": {
+    "jetbrains": {
+      "backend": "WebStorm"
+    },
+    "vscode": {
+      "extensions": ["oxc.oxc-vscode"],
+      "settings": {
+        "editor.defaultFormatter": "oxc.oxc-vscode",
+        "editor.formatOnSave": true
+      }
+    }
+  }
+}
