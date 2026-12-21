@@ -16,13 +16,24 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
+function isLocation(value: unknown): value is Character['origin'] {
+  return isRecord(value) && typeof value.name === 'string' && typeof value.url === 'string';
+}
+
 function isCharacter(value: unknown): value is Character {
   return (
     isRecord(value) &&
     typeof value.id === 'number' &&
     typeof value.name === 'string' &&
     (value.status === 'Alive' || value.status === 'Dead' || value.status === 'unknown') &&
-    typeof value.species === 'string'
+    typeof value.species === 'string' &&
+    typeof value.type === 'string' &&
+    typeof value.gender === 'string' &&
+    isLocation(value.origin) &&
+    isLocation(value.location) &&
+    typeof value.image === 'string' &&
+    Array.isArray(value.episode) &&
+    value.episode.every((episode: unknown) => typeof episode === 'string')
   );
 }
 
@@ -69,4 +80,10 @@ export async function fetchCharacters(
     }
     throw error;
   }
+}
+
+export async function fetchCharacter(id: number, signal?: AbortSignal): Promise<Character> {
+  const data = await readResponse(`${API}/${id}`, signal);
+  if (!isCharacter(data)) throw new Error('Invalid passenger file response.');
+  return data;
 }

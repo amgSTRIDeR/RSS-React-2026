@@ -70,3 +70,10 @@
 - **Options considered:** Keeping page and search in component state versus storing both in the URL. Used the URL as the source of truth so navigation, reloads, and browser history preserve the visible catalog state.
 - **Decision & justification:** The page route and search query are updated through React Router navigation, and changing search resets the page to 1.
 - **Concepts explained:** Route params represent the page entity, search params represent the optional filter, loaders fetch route data, and canonical URL normalization prevents invalid page/query combinations.
+
+## 2026-12-21 — Feature 4: Master-detail via Outlet
+
+- **Did:** Added the nested character detail route `/page/:page/character/:id`, rendered beside the catalog through `<Outlet />`.
+- **Options considered:** A separate detail page versus a nested child route beside the list. The nested child route keeps the catalog visible and represents the selected character in the URL.
+- **Decision & justification:** Character selection navigates to the nested route, while close and pagination actions preserve or remove the selected character as appropriate.
+- **Concepts explained:** Nested routes use `<Outlet />`, route loaders fetch detail data by `:id`, and loading/error states are shown in a side panel.

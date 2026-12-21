@@ -7,11 +7,20 @@ import { Pagination } from './Pagination';
 interface Props {
   result: Result<CharacterPage>;
   page: number;
+  selectedId: number | null;
+  onSelect: (id: number) => void;
   onPageChange: (page: number) => void;
   onRetry: () => void;
 }
 
-export function CatalogResults({ result, page, onPageChange, onRetry }: Props) {
+export function CatalogResults({
+  result,
+  page,
+  selectedId,
+  onSelect,
+  onPageChange,
+  onRetry,
+}: Props) {
   if (result.status === 'loading') return <Loading />;
   if (result.status === 'error')
     return (
@@ -39,7 +48,12 @@ export function CatalogResults({ result, page, onPageChange, onRetry }: Props) {
       ) : (
         <ul>
           {results.map((character) => (
-            <CharacterCard key={character.id} character={character} />
+            <CharacterCard
+              key={character.id}
+              character={character}
+              selected={selectedId === character.id}
+              onSelect={onSelect}
+            />
           ))}
         </ul>
       )}

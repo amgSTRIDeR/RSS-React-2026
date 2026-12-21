@@ -19,8 +19,9 @@ export function catalogSearch(search: string): string {
   return params.size > 0 ? `?${params.toString()}` : '';
 }
 
-export function catalogUrl({ page, search }: CatalogQuery): string {
-  return `/page/${page}` + catalogSearch(search);
+export function catalogUrl({ page, search }: CatalogQuery, id?: number): string {
+  const pathname = id === undefined ? `/page/${page}` : `/page/${page}/character/${id}`;
+  return pathname + catalogSearch(search);
 }
 
 export const DEFAULT_CATALOG = catalogUrl({ page: 1, search: '' });
