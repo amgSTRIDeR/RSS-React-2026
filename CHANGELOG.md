@@ -55,3 +55,18 @@
 - **Decision & justification:** Implemented the nested layout using React Router object configuration and `Outlet`, following the previously recorded router, data-mode, and route configuration choices.
 - **Concepts explained:** `createBrowserRouter` creates the SPA data router, `RouterProvider` supplies it to the app, and `Outlet` renders the matched child route within `AppLayout`.
 - **TODO:** Implement the remaining catalog features and replace the starter unit test with routing-focused tests.
+
+## 2026-12-21 — Catalog route loader
+
+- **Did:** Connected `catalogLoader` to the `/page/:page` route so `CatalogPage` receives `page` and `result` from `useLoaderData`.
+- **Options considered:** Passing data through a component effect versus attaching the loader to the route in React Router data mode.
+- **Decision & justification:** Used the route loader because the catalog page and the selected page already follow the recorded data-mode architecture.
+- **Concepts explained:** In data mode, `useLoaderData` reads only data returned by the loader configured for the matched route.
+- **TODO:** Verify pagination and loading/error behavior in the running app.
+
+## 2026-12-21 — Feature 3: URL-synced pagination
+
+- **Did:** Added URL-synced catalog pagination and search state: `/page/:page` stores the page, `?search=` stores the name filter, and the loader fetches matching characters.
+- **Options considered:** Keeping page and search in component state versus storing both in the URL. Used the URL as the source of truth so navigation, reloads, and browser history preserve the visible catalog state.
+- **Decision & justification:** The page route and search query are updated through React Router navigation, and changing search resets the page to 1.
+- **Concepts explained:** Route params represent the page entity, search params represent the optional filter, loaders fetch route data, and canonical URL normalization prevents invalid page/query combinations.
