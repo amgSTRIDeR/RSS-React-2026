@@ -1,1 +1,49 @@
 # Decision log — Character Catalog (Task 2)
+
+## 2026-12-21 — Router choice
+
+- **Did:** Selected the router for the character catalog; implementation is not started yet.
+- **Options considered:** React Router vs TanStack Router; criteria included API, nested layouts, URL state, learning cost, ecosystem pairing, and job-market relevance. Reading: docs/router.md and docs/README.md.
+- **Decision & justification:** React Router — "Более востребована на рынке, выше шансы что в вакансии будут требовать именно знание react router".
+- **Concepts explained:** Both libraries can implement SPA routing, but they differ in API, type-safety approach, and data-loading ecosystem.
+- **TODO:** Decide whether React Router declarative or data mode will be used before adding dependencies and route configuration.
+
+## 2026-12-21 — React Router data mode
+
+- **Did:** Selected React Router's data mode for the catalog; route configuration and dependencies are not added yet.
+- **Options considered:** Declarative mode vs Data mode; criteria included parallel loading before rendering, route-level loading/error handling, testability, app size, and familiarity. Reading: docs/router.md, especially Getting Started and data-router links.
+- **Decision & justification:** Data mode — "избавляет от «водопадов» запросов за счет параллельной загрузки данных до рендера и имеет максимально привычную мне после Angular архитектуру с конфигом роутов".
+- **Concepts explained:** Data mode uses route configuration and loaders/actions to fetch data before matching route elements render; declarative mode keeps fetching inside components/effects.
+- **TODO:** Decide the URL schema for pagination, search, and selected detail before implementing routes.
+
+## 2026-12-21 — URL state schema
+
+- **Did:** Decided the URL shape for pagination, search, and selected character; route implementation is not started yet.
+- **Options considered:** all state in search params, route params for page and detail, or a combination of route and search params. Criteria included nested layout support, bookmark/share behavior, back/forward behavior, and the distinction between page entity state and optional filters. Reading: docs/router.md, Basic Routing URL values, and useParams/useSearchParams.
+- **Decision & justification:** Combination — "Выбранный персонаж (:id) — это конкретная сущность, которая отлично ложится во вложенный маршрут (<Outlet />) с собственным loader и useParams(). А поиск (?search=rick) — это необязательный фильтр списка, который хранится в query-параметрах (useSearchParams)."
+- **Concepts explained:** Route params represent selected entities or route hierarchy; search params represent optional/shareable state such as filters. The page may be represented by a route parameter; search stays in the query string.
+- **TODO:** Confirm the testing split and E2E journey scope before writing tests.
+
+## 2026-12-21 — Testing strategy
+
+- **Did:** Set the intended split between focused unit tests and browser-level E2E tests; test files are not written yet.
+- **Options considered:** Unit/RTL plus Playwright journeys vs mostly unit tests vs mostly E2E. Criteria included isolation, feedback speed, route behavior, network mocking, and validation of real browser flows. Reading: docs/README.md, Vitest, RTL, and Playwright links.
+- **Decision & justification:** Unit/RTL for logic and routing, Playwright for key journeys — "Быстро и изолированно проверяют loader-функции, пагинацию, фильтрацию и рендер конкретных маршрутов, Playwright (E2E): Проверяет сквозные пользовательские сценарии в реальном браузере на собранном приложении".
+- **Concepts explained:** RTL tests components and routing behavior with mocked network responses; Playwright tests user-visible behavior against the built app.
+- **TODO:** Choose which Playwright journeys are mandatory for the implementation scope.
+
+## 2026-12-21 — E2E journey scope
+
+- **Did:** Defined the mandatory Playwright journeys for the task; no Playwright spec files were written.
+- **Options considered:** pagination, opening/closing detail, search and page reset, About navigation, unknown route/404, and direct reload/detail URL behavior. Criteria included key requirements, URL-driven state, nested routing, navigation, and reload behavior. Reading: docs/README.md and the Playwright link.
+- **Decision & justification:** Cover all selected journeys — "Полностью покрывает все ключевые пользовательские пути и работу URL-состояния в реальном браузере".
+- **Concepts explained:** E2E tests should verify user-visible behavior against the built app rather than implementation details or isolated route internals.
+- **TODO:** Install React Router, then build the smallest route shell and first unit test.
+
+## 2026-12-21 — Route configuration style
+
+- **Did:** Confirmed React Router is installed and selected the style for the initial route configuration; implementation is not started yet.
+- **Options considered:** object config with createBrowserRouter route objects vs JSX config with createRoutesFromElements. Criteria included readability, loaders, nested children, and consistency with the selected data mode. Reading: docs/router.md, Router Provider, and Route documentation.
+- **Decision & justification:** Object config — "Навигационная структура читается как единый конфиг, удобно видеть loaders и children".
+- **Concepts explained:** createBrowserRouter enables Data mode, while a route object can declare element, loader, errorElement, and nested children.
+- **TODO:** Create the smallest route shell, then add a first unit test for route rendering.
