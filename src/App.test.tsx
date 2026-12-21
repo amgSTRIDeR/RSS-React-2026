@@ -1,11 +1,23 @@
 import { render, screen } from '@testing-library/react';
 import { App } from './App';
 
-// Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
-// Replace / expand with real behavior tests as you build the app (see TASK.md, Feature 8).
 describe('App', () => {
-  it('renders the starting heading', () => {
+  it('renders the characters catalog at page 1', async () => {
+    window.history.pushState({}, '', '/page/1');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: () =>
+          Promise.resolve({
+            info: { count: 0, pages: 0, next: null, prev: null },
+            results: [],
+          }),
+      }),
+    );
+
     render(<App />);
-    expect(screen.getByRole('heading', { name: /character catalog/iu })).toBeInTheDocument();
+
+    expect(await screen.findByRole('heading', { name: 'Characters' })).toBeInTheDocument();
   });
 });
