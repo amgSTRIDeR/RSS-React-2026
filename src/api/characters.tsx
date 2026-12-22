@@ -54,7 +54,7 @@ async function readResponse(url: string, signal?: AbortSignal): Promise<unknown>
   const response = await fetch(url, { signal });
 
   if (!response.ok) {
-    throw new ApiError(response.status, 'The character API is unavailable.');
+    throw new ApiError(response.status, 'The Federation database is temporarily unavailable.');
   }
 
   const data: unknown = await response.json();

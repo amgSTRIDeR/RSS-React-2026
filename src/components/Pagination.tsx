@@ -22,7 +22,7 @@ interface PaginationProps {
 export function Pagination({ page, total, onPageChange }: PaginationProps) {
   if (total === 0) return null;
   return (
-    <nav aria-label="Pagination">
+    <nav className="pagination" aria-label="Pagination">
       <button
         type="button"
         aria-label="Previous page"
@@ -36,6 +36,7 @@ export function Pagination({ page, total, onPageChange }: PaginationProps) {
           <button
             key={value}
             type="button"
+            className={value === page ? 'current-page' : ''}
             aria-label={`Page ${value}`}
             aria-current={value === page ? 'page' : undefined}
             onClick={() => onPageChange(value)}

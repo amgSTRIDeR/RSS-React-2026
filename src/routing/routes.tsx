@@ -1,13 +1,22 @@
-import { replace } from 'react-router-dom';
+import { matchPath, replace, useLocation } from 'react-router-dom';
 import type { RouteObject } from 'react-router-dom';
 import { AppLayout } from '../components/AppLayout';
+import { Loading } from '../components/Feedback';
+import { AboutPage } from '../pages/AboutPage';
 import { CatalogPage } from '../pages/CatalogPage';
-import { InitialCatalogLoading } from '../components/Feedback';
+import { DetailRoute } from '../pages/DetailRoute';
+import { NotFoundPage } from '../pages/NotFoundPage';
 import { catalogLoader, detailLoader, shouldReloadCatalog } from './loaders';
 import { DEFAULT_CATALOG } from './urls';
-import { DetailRoute } from '../pages/DetailRoute';
-import { AboutPage } from '../pages/AboutPage';
-import { NotFoundPage } from '../pages/NotFoundPage';
+
+function InitialCatalogLoading() {
+  const { pathname } = useLocation();
+  return (
+    <main className="shell standalone-page">
+      <Loading detail={Boolean(matchPath('/page/:page/character/:id', pathname))} />
+    </main>
+  );
+}
 
 export const routes: RouteObject[] = [
   {
@@ -17,9 +26,9 @@ export const routes: RouteObject[] = [
       { index: true, loader: () => replace(DEFAULT_CATALOG) },
       {
         path: 'page/:page',
-        Component: CatalogPage,
         loader: catalogLoader,
         shouldRevalidate: shouldReloadCatalog,
+        Component: CatalogPage,
         children: [{ path: 'character/:id', loader: detailLoader, Component: DetailRoute }],
       },
       { path: 'about', Component: AboutPage },

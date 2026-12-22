@@ -112,3 +112,17 @@
 - **Options considered:** The browser suite was kept under `e2e/` and network API responses were mocked at Playwright's route boundary while the built React application and real browser navigation remained active.
 - **Decision & justification:** The production build was tested headlessly with Chromium through `pnpm e2e`; all 8 scenarios passed.
 - **Concepts explained:** Playwright verifies user-visible behavior and URL navigation, route mocking makes external API responses deterministic, and `pnpm build && pnpm preview` runs the suite against the production app.
+
+## 2026-12-22 — Additional Galactic Customs UI
+
+- **Did:** Updated the catalog interface beyond the starter task with a themed Galactic Customs visual design, including the search hero, customs terminal layout, character cards, passenger dossier, feedback states, navigation, and responsive styling.
+- **Options considered:** Keeping the starter-level minimal interface versus adding a complete themed visual layer. The themed interface was added as an additional presentation pass without changing the selected routing architecture or URL state model.
+- **Decision & justification:** Update the UI presentation separately from the routing requirements and record it explicitly as additional work, so reviewers do not mistake visual redesign decisions for core task behavior.
+- **Concepts explained:** The routing, data loaders, pagination, search, nested detail outlet, and 404 behavior remain independent from the presentational components and CSS styling.
+
+## 2026-12-22 — Test expectations aligned with the catalog UI
+
+- **Did:** Updated Vitest and Playwright assertions to match the current visible headings, loading feedback, retry action, About page, and 404 copy.
+- **Options considered:** Updating implementation copy to old starter assertions versus updating tests to the actual user-visible experience. Tests were aligned with the current app so they verify behavior rather than stale wording.
+- **Decision & justification:** Keep the implemented catalog UI and assert its accessible, user-visible labels; this preserves the previously selected testing strategy and avoids changing behavior for test-only reasons.
+- **Concepts explained:** RTL and Playwright assertions should target stable roles and user-facing copy, while route and URL behavior remains the primary requirement.

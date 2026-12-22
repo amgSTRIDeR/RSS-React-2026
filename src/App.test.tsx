@@ -106,7 +106,9 @@ it('corrects a valid integer outside the available range', async () => {
 
 it('shows an empty result and allows clearing the search', async () => {
   const user = renderAt('/page/1?search=unicorn');
-  expect(await screen.findByRole('heading', { name: 'No characters found' })).toBeVisible();
+  expect(
+    await screen.findByRole('heading', { name: 'Infinite universes. Zero results.' }),
+  ).toBeVisible();
   expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
   expect(screen.queryByText(/Page 1 of 0/u)).not.toBeInTheDocument();
   await user.click(screen.getByRole('button', { name: 'Clear search' }));
@@ -116,8 +118,10 @@ it('shows an empty result and allows clearing the search', async () => {
 it('handles a failed list request and retries', async () => {
   fakeFetch.mockResolvedValueOnce(Response.json({}, { status: 503 }));
   const user = renderAt('/page/1');
-  expect(await screen.findByRole('heading', { name: 'Could not load characters' })).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Retry' }));
+  expect(
+    await screen.findByRole('heading', { name: 'Someone unplugged the universe. Jerry?' }),
+  ).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Try another timeline' }));
   expect(await screen.findByRole('button', { name: 'Inspect Rick Sanchez' })).toBeVisible();
 });
 
@@ -135,12 +139,14 @@ it('handles a missing numeric passenger', async () => {
 
 it('loads About and provides a working return link from 404', async () => {
   const user = renderAt('/nowhere');
-  expect(await screen.findByRole('heading', { name: '404 — Page not found' })).toBeVisible();
-  await user.click(screen.getByRole('link', { name: 'Back to characters' }));
+  expect(
+    await screen.findByRole('heading', { name: 'This dimension no longer exists.' }),
+  ).toBeVisible();
+  await user.click(screen.getByRole('link', { name: 'Return to Galactic Customs' }));
   await screen.findByRole('button', { name: 'Inspect Rick Sanchez' });
   await user.click(screen.getByRole('link', { name: 'About' }));
-  expect(screen.getByRole('heading', { name: 'About' })).toBeVisible();
-  expect(screen.getByText(`Author: ${AUTHOR_NAME}`)).toBeVisible();
+  expect(screen.getByRole('heading', { name: 'Behind the checkpoint' })).toBeVisible();
+  expect(screen.getByText(AUTHOR_NAME)).toBeVisible();
   expect(screen.getByRole('link', { name: /RS School React course/u })).toHaveAttribute(
     'href',
     expect.stringContaining('rs.school'),
@@ -158,7 +164,7 @@ it('shows a pending detail beside the unchanged list and aborts when closed', as
     });
   });
   await user.click(card);
-  expect(await screen.findByText('Loading details…')).toBeVisible();
+  expect(await screen.findByText('Inspecting passenger…')).toBeVisible();
   expect(card).toBeVisible();
   expect(fakeFetch).toHaveBeenCalledTimes(2);
   await user.click(screen.getByRole('button', { name: 'Close passenger file' }));
@@ -204,7 +210,7 @@ it('does not show pagination until the first list response arrives', async () =>
   const deferred = deferredResponse();
   fakeFetch.mockImplementationOnce(() => deferred.promise);
   renderAt('/page/2');
-  expect(await screen.findByText('Loading characters…')).toBeVisible();
+  expect(await screen.findByText('Opening a portal…')).toBeVisible();
   expect(screen.queryByRole('navigation', { name: 'Pagination' })).not.toBeInTheDocument();
   const { data } = mockApi(new URL('https://rickandmortyapi.com/api/character?page=2'));
   await act(async () => {
@@ -226,7 +232,7 @@ it('shows a detail-specific loading indicator on a direct dossier URL', async ()
       : Promise.resolve(Response.json(data, { status }));
   });
   renderAt('/page/1/character/1');
-  expect(await screen.findByText('Loading details…')).toBeVisible();
+  expect(await screen.findByText('Inspecting passenger…')).toBeVisible();
   const { data } = mockApi(new URL('https://rickandmortyapi.com/api/character/1'));
   await act(async () => {
     deferred.finish(Response.json(data));
@@ -238,8 +244,10 @@ it('shows a detail-specific loading indicator on a direct dossier URL', async ()
 
 it('shows the 404 page even for an unknown nested path', async () => {
   renderAt('/page/1/unknown');
-  expect(await screen.findByRole('heading', { name: '404 — Page not found' })).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Back to characters' })).toHaveAttribute(
+  expect(
+    await screen.findByRole('heading', { name: 'This dimension no longer exists.' }),
+  ).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Return to Galactic Customs' })).toHaveAttribute(
     'href',
     '/page/1',
   );

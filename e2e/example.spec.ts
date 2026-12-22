@@ -72,11 +72,13 @@ test('search changes the URL, resets pagination, and can be cleared', async ({ p
 
 test('unknown routes show 404 and the About link works', async ({ page }) => {
   await page.goto('/unknown-dimension');
-  await expect(page.getByRole('heading', { name: '404 — Page not found' })).toBeVisible();
-  await page.getByRole('link', { name: 'Back to characters' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'This dimension no longer exists.' }),
+  ).toBeVisible();
+  await page.getByRole('link', { name: 'Return to Galactic Customs' }).click();
   await expect(page.getByRole('button', { name: 'Inspect Rick Sanchez' })).toBeVisible();
   await page.getByRole('link', { name: 'About' }).click();
-  await expect(page.getByRole('heading', { name: 'About' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Behind the checkpoint' })).toBeVisible();
   await expect(page).toHaveURL(/\/about$/u);
 });
 
@@ -108,7 +110,11 @@ test('filtered pagination preserves search and changes both list and address', a
 
 test('a nested unknown path and its reload show the same 404 page', async ({ page }) => {
   await page.goto('/page/1/not-a-route');
-  await expect(page.getByRole('heading', { name: '404 — Page not found' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This dimension no longer exists.' }),
+  ).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: '404 — Page not found' })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'This dimension no longer exists.' }),
+  ).toBeVisible();
 });

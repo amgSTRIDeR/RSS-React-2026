@@ -2,11 +2,11 @@ import {
   useLoaderData,
   useNavigate,
   useParams,
-  useRevalidator,
   useSearchParams,
+  useRevalidator,
 } from 'react-router-dom';
+import { Feedback, Loading } from '../components/Feedback';
 import { FilePanel, PassengerFile } from '../components/PassengerFile';
-import { Loading } from '../components/Feedback';
 import { catalogUrl, readCatalogQuery } from '../routing/urls';
 import { detailLoader } from '../routing/loaders';
 
@@ -16,41 +16,38 @@ export function DetailRoute() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const revalidator = useRevalidator();
+
   function close() {
     void navigate(catalogUrl(readCatalogQuery(page, params)));
   }
+  function retry() {
+    void revalidator.revalidate();
+  }
+
   return (
-    <FilePanel onClose={close}>
+    <FilePanel id={id ?? 'INVALID'} onClose={close}>
       {revalidator.state === 'loading' ? (
         <Loading detail />
       ) : id === null ? (
-        <>
-          <h2>Invalid passenger ID</h2>
-          <button type="button" onClick={close}>
-            Close file
-          </button>
-        </>
+        <Feedback
+          title="404 — Invalid passenger ID"
+          message="Rick entered a non-numeric ID. Obviously."
+          action={{ label: 'Close file', onclick: close }}
+        />
       ) : result.status === 'success' ? (
         <PassengerFile character={result.data} />
       ) : result.status === 'error' && result.notFound ? (
-        <>
-          <h2>Passenger not found</h2>
-          <button type="button" onClick={close}>
-            Close file
-          </button>
-        </>
+        <Feedback
+          title="Passenger not found"
+          message="This file is missing from every known dimension."
+          action={{ label: 'Close file', onclick: close }}
+        />
       ) : (
-        <>
-          <h2>Could not load details</h2>
-          <button
-            type="button"
-            onClick={() => {
-              void revalidator.revalidate();
-            }}
-          >
-            Retry
-          </button>
-        </>
+        <Feedback
+          title="Scanner malfunction"
+          message="Could not load this passenger file."
+          action={{ label: 'Try another timeline', onclick: retry }}
+        />
       )}
     </FilePanel>
   );
