@@ -98,3 +98,10 @@
 - **Options considered:** A dedicated 404 route versus a route-level wildcard catch-all. The wildcard route was used so any unmatched localhost URL reaches the not-found page.
 - **Decision & justification:** The wildcard child route is nested under `AppLayout`, and `NotFoundPage` uses router navigation back to the default catalog route.
 - **Concepts explained:** React Router `*` matches unmatched child paths, and nested catch-all routes render through the shared layout's `Outlet`.
+
+## 2026-12-22 — Feature 8: Unit tests
+
+- **Did:** Added and ran Vitest + RTL coverage for routing, pagination, detail view, search, 404, error and loading behavior with mocked network responses.
+- **Options considered:** The unit test suite was kept under `src/` and the network was mocked through `fetch` fixtures rather than relying on the external API.
+- **Decision & justification:** The test split follows the selected testing strategy: RTL verifies component and routing behavior locally, with 23 passing tests and coverage above all configured thresholds.
+- **Concepts explained:** Vitest runs the unit suite, RTL renders and queries user-visible elements, mocked fetch responses isolate network behavior, and coverage reports measure statements, branches, functions and lines.
