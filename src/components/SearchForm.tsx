@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 
 export function SearchForm({
@@ -7,18 +8,35 @@ export function SearchForm({
   initialSearch: string;
   onSearch: (search: string) => void;
 }) {
+  const [draft, setDraft] = useState(initialSearch);
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const value = new FormData(event.currentTarget).get('search');
-    onSearch(typeof value === 'string' ? value.trim() : '');
+    const search = draft.trim();
+    setDraft(search);
+    onSearch(search);
   }
-
   return (
     <search>
       <form onSubmit={submit}>
         <label htmlFor="search">Search by name</label>
-        <input id="search" name="search" type="search" defaultValue={initialSearch} />
+        <input
+          id="search"
+          type="search"
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+        />
         <button type="submit">Search</button>
+        {draft && (
+          <button
+            type="button"
+            onClick={() => {
+              setDraft('');
+              onSearch('');
+            }}
+          >
+            Clear search
+          </button>
+        )}
       </form>
     </search>
   );

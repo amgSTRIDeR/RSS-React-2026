@@ -77,3 +77,10 @@
 - **Options considered:** A separate detail page versus a nested child route beside the list. The nested child route keeps the catalog visible and represents the selected character in the URL.
 - **Decision & justification:** Character selection navigates to the nested route, while close and pagination actions preserve or remove the selected character as appropriate.
 - **Concepts explained:** Nested routes use `<Outlet />`, route loaders fetch detail data by `:id`, and loading/error states are shown in a side panel.
+
+## 2026-12-22 — Feature 5: Search reflected in the URL
+
+- **Did:** Added catalog name search that reads and writes the `search` query parameter, resets pagination to page 1, and sends the search value to the character API.
+- **Options considered:** Component-only search state versus URL-synced search state. The search parameter was retained in the URL to make filtering shareable and compatible with browser navigation and reloads.
+- **Decision & justification:** Search uses `?search=rick` and page 1 is requested as `/page/1?search=rick`, matching the previously selected URL-state schema.
+- **Concepts explained:** `useSearchParams` state is represented through the route query string, `CatalogQuery.search` is normalized by the loader, and API requests map it to the `name` parameter.
