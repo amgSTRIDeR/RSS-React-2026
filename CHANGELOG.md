@@ -105,3 +105,10 @@
 - **Options considered:** The unit test suite was kept under `src/` and the network was mocked through `fetch` fixtures rather than relying on the external API.
 - **Decision & justification:** The test split follows the selected testing strategy: RTL verifies component and routing behavior locally, with 23 passing tests and coverage above all configured thresholds.
 - **Concepts explained:** Vitest runs the unit suite, RTL renders and queries user-visible elements, mocked fetch responses isolate network behavior, and coverage reports measure statements, branches, functions and lines.
+
+## 2026-12-22 — Feature 9: End-to-end tests
+
+- **Did:** Added Playwright scenarios for pagination and browser history, master-detail, search, 404, About, responsive detail behavior and direct nested URL reloads.
+- **Options considered:** The browser suite was kept under `e2e/` and network API responses were mocked at Playwright's route boundary while the built React application and real browser navigation remained active.
+- **Decision & justification:** The production build was tested headlessly with Chromium through `pnpm e2e`; all 8 scenarios passed.
+- **Concepts explained:** Playwright verifies user-visible behavior and URL navigation, route mocking makes external API responses deterministic, and `pnpm build && pnpm preview` runs the suite against the production app.
