@@ -6,6 +6,7 @@ import { InitialCatalogLoading } from '../components/Feedback';
 import { catalogLoader, detailLoader, shouldReloadCatalog } from './loaders';
 import { DEFAULT_CATALOG } from './urls';
 import { DetailRoute } from '../pages/DetailRoute';
+import { AboutPage } from '../pages/AboutPage';
 
 export const routes: RouteObject[] = [
   {
@@ -20,6 +21,7 @@ export const routes: RouteObject[] = [
         shouldRevalidate: shouldReloadCatalog,
         children: [{ path: 'character/:id', loader: detailLoader, Component: DetailRoute }],
       },
+      { path: 'about', Component: AboutPage },
     ],
   },
 ];

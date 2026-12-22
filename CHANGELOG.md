@@ -84,3 +84,10 @@
 - **Options considered:** Component-only search state versus URL-synced search state. The search parameter was retained in the URL to make filtering shareable and compatible with browser navigation and reloads.
 - **Decision & justification:** Search uses `?search=rick` and page 1 is requested as `/page/1?search=rick`, matching the previously selected URL-state schema.
 - **Concepts explained:** `useSearchParams` state is represented through the route query string, `CatalogQuery.search` is normalized by the loader, and API requests map it to the `name` parameter.
+
+## 2026-12-22 — Feature 6: About page
+
+- **Did:** Added the `/about` route, navigation link, author information, and a link to the RS School React course.
+- **Options considered:** A standalone page versus a child route inside the shared layout. The About page was implemented inside the shared layout so the main navigation remains available.
+- **Decision & justification:** The route is nested under `AppLayout` and uses a navigation link, which keeps About accessible from the SPA's shared navigation.
+- **Concepts explained:** Nested routing renders child routes through `Outlet`, while `NavLink` supplies About navigation and `Link` provides router-based back navigation.
