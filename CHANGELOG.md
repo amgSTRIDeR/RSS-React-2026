@@ -91,3 +91,10 @@
 - **Options considered:** A standalone page versus a child route inside the shared layout. The About page was implemented inside the shared layout so the main navigation remains available.
 - **Decision & justification:** The route is nested under `AppLayout` and uses a navigation link, which keeps About accessible from the SPA's shared navigation.
 - **Concepts explained:** Nested routing renders child routes through `Outlet`, while `NavLink` supplies About navigation and `Link` provides router-based back navigation.
+
+## 2026-12-22 — Feature 7: 404 page
+
+- **Did:** Added a catch-all `*` route that renders a clear not-found page with a link back to the character catalog.
+- **Options considered:** A dedicated 404 route versus a route-level wildcard catch-all. The wildcard route was used so any unmatched localhost URL reaches the not-found page.
+- **Decision & justification:** The wildcard child route is nested under `AppLayout`, and `NotFoundPage` uses router navigation back to the default catalog route.
+- **Concepts explained:** React Router `*` matches unmatched child paths, and nested catch-all routes render through the shared layout's `Outlet`.
