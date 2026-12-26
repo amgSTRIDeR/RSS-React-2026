@@ -1,0 +1,50 @@
+:root {
+  font-family: Georgia, serif;
+  color: #f1dfba;
+  background: #21170f;
+}
+body {
+  margin: 0;
+}
+button {
+  font: inherit;
+  cursor: pointer;
+  color: #291b0d;
+  background: #d9ae63;
+  border: 1px solid #987044;
+  border-radius: 5px;
+  padding: 0.4rem 0.7rem;
+}
+.stage-page {
+  min-height: 100vh;
+  padding: 2rem;
+  background: linear-gradient(135deg, #38271c, #17130f);
+  box-sizing: border-box;
+}
+.stage-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  max-width: 1100px;
+}
+.stage-item,
+.stage-row {
+  padding: 1rem;
+  background: #38271c;
+  border: 1px solid #987044;
+  border-radius: 6px;
+}
+.stage-item img {
+  width: 96px;
+  height: 72px;
+  object-fit: contain;
+}
+.stage-item h2 {
+  font-size: 1.2rem;
+}
+.stage-row {
+  margin: 0.4rem 0;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
