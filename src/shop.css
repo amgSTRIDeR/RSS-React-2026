@@ -18,7 +18,9 @@ button {
 .stage-page {
   min-height: 100vh;
   padding: 2rem;
-  background: linear-gradient(135deg, #38271c, #17130f);
+  background:
+    linear-gradient(#1d140bb0, #1d140be8),
+    url('/art/secret-shop.png') center top / cover;
   box-sizing: border-box;
 }
 .stage-shelf {
