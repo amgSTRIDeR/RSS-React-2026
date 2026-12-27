@@ -6,12 +6,12 @@ import { store } from './store/store';
 // Smoke test — proves the Vitest + RTL + jsdom + jest-dom setup works.
 // Replace / expand with real behavior tests as you build the app (see docs/TASK.md, Feature 8).
 describe('App', () => {
-  it('renders the starting heading', () => {
+  it('renders the starting cart heading', () => {
     render(
       <Provider store={store}>
         <App />
       </Provider>,
     );
-    expect(screen.getByRole('heading', { name: /secret shop/iu })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /твоя корзина/iu })).toBeInTheDocument();
   });
 });

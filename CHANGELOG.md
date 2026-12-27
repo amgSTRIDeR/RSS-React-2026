@@ -16,3 +16,8 @@
 - **Did:** Checked the product catalog rendering, cart add/change/remove actions, store-backed cart quantities, typed selectors, and partial `products`/`cart` slice updates.
 - **Options considered:** Keeping product data and cart data in separate slices or combining them in one slice.
 - **Decision & justification:** Feature 3 is complete: product and cart state are separated into `products` and `cart` slices, and cart operations use dedicated actions and selectors.
+
+## 2026-12-27 — Feature 4: Cart summary/flyout
+
+- **Did:** Checked the store-backed cart summary in `src/components/ShopView.tsx`: item count, per-item quantity controls, item totals, overall total, and placement as a persistent aside across catalog/hash navigation.
+- **Decision & justification:** Feature 4 is complete: the shared `CartPanel` remains mounted in the application layout and derives its count and total from the Redux cart state.
