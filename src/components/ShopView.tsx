@@ -50,6 +50,48 @@ function RecipeList({ items, cart }: { items: Items; cart: Cart }) {
   );
 }
 
+function CartRow({
+  item,
+  quantity,
+  setQuantity,
+}: {
+  item: Items[string];
+  quantity: number;
+  setQuantity: (key: string, quantity: number) => void;
+}) {
+  return (
+    <div className="cart-row">
+      <ItemImage item={item} />
+      <div className="cart-name">
+        <strong>{item.name}</strong>
+        <Gold amount={item.cost * quantity} />
+      </div>
+      <div className="quantity">
+        <button
+          aria-label={`Уменьшить ${item.name}`}
+          onClick={() => setQuantity(item.key, quantity - 1)}
+        >
+          −
+        </button>
+        <span>{quantity}</span>
+        <button
+          aria-label={`Увеличить ${item.name}`}
+          onClick={() => setQuantity(item.key, quantity + 1)}
+        >
+          ＋
+        </button>
+      </div>
+      <button
+        className="remove"
+        aria-label={`Удалить ${item.name}`}
+        onClick={() => setQuantity(item.key, 0)}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 function CartPanel({
   items,
   cart,
@@ -71,35 +113,7 @@ function CartPanel({
       </h2>
       {entries.length === 0 && <p>Пока пусто. Торговец терпеливо ждёт.</p>}
       {entries.map(({ item, quantity }) => (
-        <div className="cart-row" key={item.key}>
-          <ItemImage item={item} />
-          <div className="cart-name">
-            <strong>{item.name}</strong>
-            <Gold amount={item.cost * quantity} />
-          </div>
-          <div className="quantity">
-            <button
-              aria-label={`Уменьшить ${item.name}`}
-              onClick={() => setQuantity(item.key, quantity - 1)}
-            >
-              −
-            </button>
-            <span>{quantity}</span>
-            <button
-              aria-label={`Увеличить ${item.name}`}
-              onClick={() => setQuantity(item.key, quantity + 1)}
-            >
-              ＋
-            </button>
-          </div>
-          <button
-            className="remove"
-            aria-label={`Удалить ${item.name}`}
-            onClick={() => setQuantity(item.key, 0)}
-          >
-            ×
-          </button>
-        </div>
+        <CartRow key={item.key} item={item} quantity={quantity} setQuantity={setQuantity} />
       ))}
       <div className="cart-total">
         <strong>Итого</strong>

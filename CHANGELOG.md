@@ -32,3 +32,10 @@
 - **Did:** Documented the Context-versus-store rationale in this entry.
 - **Decision & justification:** The theme changes rarely and is needed by many components. Context passes the value through the component tree, and its consumers update when the value changes. The cart changes more frequently. Redux Toolkit allows updates through actions and selective reads of the required state portions through selectors. Cards use memo and stable handlers to skip unnecessary renders.
 - **Concepts explained:** React Context for cross-cutting UI state and Redux Toolkit selective subscriptions for frequently changing client state.
+
+## 2026-12-28 — Feature 7: Cart persistence
+
+- **Did:** Added `CART_KEY`, `readCart`, and `createAppStore` in `src/store/store.ts`; initialized the cart from `secret-shop-cart-v1` as preloaded state and subscribed the store to persist cart quantity changes to `localStorage`.
+- **Options considered:** Redux store subscription versus a custom React hook syncing cart state to `localStorage`.
+- **Decision & justification:** Used a Redux store subscription so persistence follows the cart state source and does not depend on component lifecycle. Invalid, unknown, non-integer, and out-of-range stored values are excluded during rehydration.
+- **Concepts explained:** Store preloading and subscriptions for rehydration and persistence.
