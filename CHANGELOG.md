@@ -21,3 +21,8 @@
 
 - **Did:** Checked the store-backed cart summary in `src/components/ShopView.tsx`: item count, per-item quantity controls, item totals, overall total, and placement as a persistent aside across catalog/hash navigation.
 - **Decision & justification:** Feature 4 is complete: the shared `CartPanel` remains mounted in the application layout and derives its count and total from the Redux cart state.
+
+## 2026-12-28 — Feature 5: Theme via Context API
+
+- **Did:** Added `ThemeProvider` with `light | dark` state, a toggle, and `secret-shop-theme` reads/writes to `localStorage` in `src/theme/ThemeContext.tsx`; connected the provider around `App` in `src/main.tsx`; added a theme toggle button with dynamic text to the top bar in `src/components/ShopView.tsx`; wrapped the `App` render test with `ThemeProvider` in `src/App.test.tsx`.
+- **Decision & justification:** Feature 5 is complete: the theme is implemented through React Context and applied through the `data-theme` attribute on the document root.
