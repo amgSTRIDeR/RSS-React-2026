@@ -6,15 +6,53 @@
  * build it in small, understood steps. Replace this component as you go, and
  * record each decision in CHANGELOG.md.
  */
+import { useCallback, useEffect } from 'react';
+import { ShopView } from './components/ShopView';
+import {
+  itemAdded,
+  loadItems,
+  quantityChanged,
+  selectCart,
+  selectItems,
+  selectStatus,
+  useAppDispatch,
+  useAppSelector,
+} from './store/store';
+
 export function App() {
+  const dispatch = useAppDispatch();
+  const items = useAppSelector(selectItems);
+  const cart = useAppSelector(selectCart);
+  const status = useAppSelector(selectStatus);
+
+  useEffect(() => {
+    void dispatch(loadItems());
+  }, [dispatch]);
+
+  const add = useCallback(
+    (key: string) => {
+      dispatch(itemAdded(key));
+    },
+    [dispatch],
+  );
+  const setQuantity = useCallback(
+    (key: string, quantity: number) => {
+      dispatch(quantityChanged({ key, quantity }));
+    },
+    [dispatch],
+  );
+  const retry = useCallback(() => {
+    void dispatch(loadItems());
+  }, [dispatch]);
+
   return (
-    <main>
-      <h1>Mini-shop — start here</h1>
-      <p>
-        Open <code>docs/TASK.md</code> for the requirements, then work through them with your AI
-        assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
-        <code>CHANGELOG.md</code>.
-      </p>
-    </main>
+    <ShopView
+      items={items}
+      cart={cart}
+      add={add}
+      setQuantity={setQuantity}
+      status={status}
+      retry={retry}
+    />
   );
 }
