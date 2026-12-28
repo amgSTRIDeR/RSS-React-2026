@@ -46,3 +46,9 @@
 - **Options considered:** Store-only tests versus combining store tests with component behavior tests and theme interaction tests.
 - **Decision & justification:** Used both unit-level tests for actions, selectors and parsing and RTL tests for rendered behavior, cart interactions and theme changes. `pnpm coverage` passes with 98.66% statements, 92.19% branches, 96.84% functions and 99.02% lines.
 - **Concepts explained:** Vitest test isolation, Redux store setup in tests, RTL user interactions, localStorage-backed persistence and theme Context behavior.
+
+## 2026-12-28 — Feature 9: End-to-end tests
+
+- **Did:** Fixed the catalog JSON import in `e2e/shop.spec.ts` for Playwright Node.js, installed Chromium and its Linux system dependencies, and verified the three user journeys against the production preview.
+- **Options considered:** Testing against the development server versus testing against the production build with `pnpm preview`.
+- **Decision & justification:** Kept the existing Playwright configuration that builds and runs the production app on port 4173, with stubbed OpenDota API data. The e2e suite passes all three scenarios: cart changes and reload persistence, theme changes across navigation and reload, and recipe component highlighting.
