@@ -5,6 +5,16 @@ import type { Cart, Items } from '../types';
 import { Catalog } from './Catalog';
 import { Gold, ItemImage, RecipeCard } from './ShopParts';
 
+const IDLE_LINE = 'Psst, hero. Gold in, power out. No refunds, no feelings.';
+const PURCHASE_LINES = [
+  'Excellent choice. Your support will never know.',
+  'Bought it? Now go feed someone else for once.',
+  'Another item! The courier just filed a complaint.',
+  'Sold! Please do not sell it back for half price in five minutes.',
+  'Ah, a fellow believer in "one more item and I win".',
+  'Fine purchase. I would still buy wards, but who listens to me.',
+];
+
 interface ShopViewProps {
   items: Items;
   cart: Cart;
@@ -21,16 +31,16 @@ function ShopHeader({ section }: { section: 'catalog' | 'recipes' }) {
       <div className="brand">
         <span aria-hidden="true">✦</span> Secret Shop
       </div>
-      <nav aria-label="Разделы магазина">
+      <nav aria-label="Shop sections">
         <a href="#catalog" aria-current={section === 'catalog' ? 'page' : undefined}>
-          Лавка
+          Shop
         </a>
         <a href="#recipes" aria-current={section === 'recipes' ? 'page' : undefined}>
-          Сборки
+          Builds
         </a>
       </nav>
-      <button className="theme-toggle" onClick={toggleTheme} aria-label="Переключить тему">
-        {theme === 'dark' ? '☀ Светлая тема' : '☾ Тёмная тема'}
+      <button className="theme-toggle" onClick={toggleTheme} aria-label="Toggle theme">
+        {theme === 'dark' ? '☀ Light side' : '☾ Dark side'}
       </button>
     </header>
   );
@@ -40,9 +50,13 @@ function RecipeList({ items, cart }: { items: Items; cart: Cart }) {
   const matches = useMemo(() => suggestRecipes(items, cart), [items, cart]);
   return (
     <div className="parchment build-list">
-      <h1>Доступные сборки</h1>
-      <p>Подбор по составляющим из корзины.</p>
-      {matches.length === 0 && <p>Добавь базовый предмет в корзину, чтобы увидеть варианты.</p>}
+      <h1>Available builds</h1>
+      <p className="subtitle">Recipes based on what&apos;s in your stash.</p>
+      {matches.length === 0 && (
+        <p className="flavor">
+          Buy a basic item and I&apos;ll show you what it could become. Dreams cost extra.
+        </p>
+      )}
       {matches.map((match) => (
         <RecipeCard key={match.item.key} match={match} items={items} />
       ))}
@@ -68,14 +82,14 @@ function CartRow({
       </div>
       <div className="quantity">
         <button
-          aria-label={`Уменьшить ${item.name}`}
+          aria-label={`Decrease ${item.name}`}
           onClick={() => setQuantity(item.key, quantity - 1)}
         >
           −
         </button>
         <span>{quantity}</span>
         <button
-          aria-label={`Увеличить ${item.name}`}
+          aria-label={`Increase ${item.name}`}
           onClick={() => setQuantity(item.key, quantity + 1)}
         >
           ＋
@@ -83,7 +97,7 @@ function CartRow({
       </div>
       <button
         className="remove"
-        aria-label={`Удалить ${item.name}`}
+        aria-label={`Remove ${item.name}`}
         onClick={() => setQuantity(item.key, 0)}
       >
         ×
@@ -109,14 +123,16 @@ function CartPanel({
   return (
     <section className="parchment cart-panel">
       <h2>
-        Твоя корзина <span className="count">{count}</span>
+        Your stash <span className="count">{count}</span>
       </h2>
-      {entries.length === 0 && <p>Пока пусто. Торговец терпеливо ждёт.</p>}
+      {entries.length === 0 && (
+        <p className="flavor">Your stash is empty. The merchant is pretending not to judge.</p>
+      )}
       {entries.map(({ item, quantity }) => (
         <CartRow key={item.key} item={item} quantity={quantity} setQuantity={setQuantity} />
       ))}
       <div className="cart-total">
-        <strong>Итого</strong>
+        <strong>Total</strong>
         <Gold amount={total} />
       </div>
     </section>
@@ -127,30 +143,31 @@ function ShopAside({
   items,
   cart,
   setQuantity,
-  lastAdded,
+  quote,
   matches,
 }: {
   items: Items;
   cart: Cart;
   setQuantity: (key: string, quantity: number) => void;
-  lastAdded: boolean;
+  quote: string;
   matches: ReturnType<typeof suggestRecipes>;
 }) {
   return (
-    <aside className="side-area" aria-label="Торговец и корзина">
-      <div className="merchant-space">
+    <aside className="side-area" aria-label="Merchant and stash">
+      <div className="merchant-card">
+        <div className="merchant-portrait" aria-hidden="true" />
         <p className="merchant-quote" aria-live="polite">
-          {lastAdded ? 'Отличный выбор. Курьер уже нервничает.' : 'Загляни в мою лавку, герой!'}
+          {quote}
         </p>
       </div>
       <CartPanel items={items} cart={cart} setQuantity={setQuantity} />
       {matches.length > 0 && (
         <section className="parchment suggestions">
-          <h2>Подсказка торговца</h2>
+          <h2>Merchant&apos;s tip</h2>
           <RecipeCard match={matches[0]} items={items} />
           {matches.length > 1 && (
             <a className="brass-button" href="#recipes">
-              Все сборки ({matches.length})
+              All builds ({matches.length})
             </a>
           )}
         </section>
@@ -160,7 +177,7 @@ function ShopAside({
 }
 
 export function ShopView({ items, cart, add, setQuantity, status, retry }: ShopViewProps) {
-  const [lastAdded, setLastAdded] = useState(false);
+  const [purchases, setPurchases] = useState(0);
   const [section, setSection] = useState<'catalog' | 'recipes'>(() =>
     window.location.hash === '#recipes' ? 'recipes' : 'catalog',
   );
@@ -174,10 +191,12 @@ export function ShopView({ items, cart, add, setQuantity, status, retry }: ShopV
   const addItem = useCallback(
     (key: string) => {
       add(key);
-      setLastAdded(true);
+      setPurchases((count) => count + 1);
     },
     [add],
   );
+  const quote =
+    purchases === 0 ? IDLE_LINE : PURCHASE_LINES[(purchases - 1) % PURCHASE_LINES.length];
   return (
     <div className="shop-app">
       <ShopHeader section={section} />
@@ -185,7 +204,7 @@ export function ShopView({ items, cart, add, setQuantity, status, retry }: ShopV
         <main className="shop-layout">
           <section
             className="catalog-area"
-            aria-label={section === 'catalog' ? 'Каталог' : 'Сборки'}
+            aria-label={section === 'catalog' ? 'Catalog' : 'Builds'}
           >
             {section === 'catalog' ? (
               <Catalog items={items} cart={cart} addItem={addItem} status={status} retry={retry} />
@@ -197,7 +216,7 @@ export function ShopView({ items, cart, add, setQuantity, status, retry }: ShopV
             items={items}
             cart={cart}
             setQuantity={setQuantity}
-            lastAdded={lastAdded}
+            quote={quote}
             matches={matches}
           />
         </main>

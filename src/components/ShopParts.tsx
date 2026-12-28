@@ -5,7 +5,8 @@ import type { Item, Items } from '../types';
 export function Gold({ amount }: { amount: number }) {
   return (
     <span className="gold">
-      <span aria-hidden="true">●</span> {amount.toLocaleString('ru-RU')} <small>з.</small>
+      <span aria-hidden="true">●</span> {amount.toLocaleString('en-US')}
+      <small>g</small>
     </span>
   );
 }
@@ -28,14 +29,14 @@ export const ItemPlaque = memo(function ItemPlaque({
       <button
         className="item-preview"
         onClick={() => onDetails(item.key)}
-        aria-label={`Характеристики: ${item.name}`}
+        aria-label={`Details: ${item.name}`}
       >
         <ItemImage item={item} />
         <span>{item.name}</span>
       </button>
       <Gold amount={item.cost} />
       <button className="brass-button" onClick={() => onAdd(item.key)}>
-        ＋ В корзину
+        ＋ Buy
       </button>
     </article>
   );
@@ -43,11 +44,7 @@ export const ItemPlaque = memo(function ItemPlaque({
 
 function RecipePart({ part, items }: { part: PartStatus; items: Items }) {
   const item = items[part.key];
-  const label = part.owned
-    ? part.children.length > 0
-      ? 'Можно собрать'
-      : '✓ В корзине'
-    : 'Не хватает';
+  const label = part.owned ? (part.children.length > 0 ? 'Can assemble' : '✓ In stash') : 'Missing';
   return (
     <div className={part.owned ? 'part owned' : 'part missing'}>
       {item && <ItemImage item={item} />}
@@ -55,7 +52,7 @@ function RecipePart({ part, items }: { part: PartStatus; items: Items }) {
       <small>{label}</small>
       {part.children.length > 0 && (
         <details>
-          <summary>Состав</summary>
+          <summary>Parts</summary>
           {part.children.map((child, index) => (
             <RecipePart key={`${child.key}-${index}`} part={child} items={items} />
           ))}
@@ -78,7 +75,7 @@ export function RecipeCard({ match, items }: { match: RecipeMatch; items: Items 
         ))}
       </div>
       <div className="recipe-cost">
-        Дополнительно <Gold amount={match.missingCost} />
+        Still need <Gold amount={match.missingCost} />
       </div>
     </article>
   );

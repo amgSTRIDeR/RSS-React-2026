@@ -30,19 +30,19 @@ function CatalogTools({
   return (
     <div className="catalog-tools">
       <label className="search-label">
-        <span className="sr-only">Поиск предметов</span>
+        <span className="sr-only">Search items</span>
         <input
           value={search}
-          placeholder="Поиск предметов…"
+          placeholder="Search items… (no, there's no Rapier for 50 gold)"
           onChange={(event) => setSearch(event.target.value)}
         />
       </label>
-      <div className="filters" aria-label="Фильтр каталога">
+      <div className="filters" aria-label="Catalog filter">
         {(
           [
-            ['all', 'Все'],
-            ['components', 'Базовые'],
-            ['upgrades', 'Сборные'],
+            ['all', 'All'],
+            ['components', 'Basics'],
+            ['upgrades', 'Upgrades'],
           ] as const
         ).map(([value, label]) => (
           <button key={value} aria-pressed={filter === value} onClick={() => setFilter(value)}>
@@ -58,11 +58,14 @@ function CatalogStatus({ status, retry }: Pick<CatalogProps, 'status' | 'retry'>
   if (status === 'offline') {
     return (
       <p className="notice">
-        Показан сохранённый каталог. <button onClick={retry}>Повторить запрос</button>
+        Showing the cached catalog — the courier got lost again.{' '}
+        <button onClick={retry}>Retry</button>
       </p>
     );
   }
-  return status === 'loading' ? <p className="notice">Обновляем каталог…</p> : null;
+  return status === 'loading' ? (
+    <p className="notice">Restocking shelves… the courier is walking. Slowly.</p>
+  ) : null;
 }
 
 function CatalogPagination({
@@ -77,13 +80,13 @@ function CatalogPagination({
   return (
     <div className="pagination">
       <button disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
-        ← Назад
+        ← Prev
       </button>
       <span>
         {currentPage + 1} / {pageCount}
       </span>
       <button disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}>
-        Далее →
+        Next →
       </button>
     </div>
   );
@@ -104,7 +107,7 @@ function ItemDetails({
     <article className="detail parchment">
       <div className="detail-title">
         <h2>{item.name}</h2>
-        <button onClick={close} aria-label="Закрыть характеристики">
+        <button onClick={close} aria-label="Close details">
           ×
         </button>
       </div>
@@ -149,28 +152,32 @@ export function Catalog({ items, cart, addItem, status, retry }: CatalogProps) {
 
   return (
     <>
-      <CatalogTools
-        search={search}
-        filter={filter}
-        setSearch={(value) => {
-          setSearch(value);
-          setPage(0);
-        }}
-        setFilter={(value) => {
-          setFilter(value);
-          setPage(0);
-        }}
-      />
-      <CatalogStatus status={status} retry={retry} />
-      <div className="shelf-grid">
-        {catalog.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((item) => (
-          <ItemPlaque key={item.key} item={item} onAdd={addItem} onDetails={showDetails} />
-        ))}
+      <div className="parchment catalog-panel">
+        <CatalogTools
+          search={search}
+          filter={filter}
+          setSearch={(value) => {
+            setSearch(value);
+            setPage(0);
+          }}
+          setFilter={(value) => {
+            setFilter(value);
+            setPage(0);
+          }}
+        />
+        <CatalogStatus status={status} retry={retry} />
+        <div className="shelf-grid">
+          {catalog.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE).map((item) => (
+            <ItemPlaque key={item.key} item={item} onAdd={addItem} onDetails={showDetails} />
+          ))}
+        </div>
+        {catalog.length === 0 && (
+          <p className="notice">
+            Nothing found. Even the Secret Shop has limits. Try fewer typos and more gold.
+          </p>
+        )}
+        <CatalogPagination currentPage={currentPage} pageCount={pageCount} setPage={setPage} />
       </div>
-      {catalog.length === 0 && (
-        <p className="notice">Ничего не найдено. Даже у торговца есть пределы.</p>
-      )}
-      <CatalogPagination currentPage={currentPage} pageCount={pageCount} setPage={setPage} />
       {detail && (
         <ItemDetails item={detail} items={items} cart={cart} close={() => setSelected(null)} />
       )}

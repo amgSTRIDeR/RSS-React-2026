@@ -52,3 +52,8 @@
 - **Did:** Fixed the catalog JSON import in `e2e/shop.spec.ts` for Playwright Node.js, installed Chromium and its Linux system dependencies, and verified the three user journeys against the production preview.
 - **Options considered:** Testing against the development server versus testing against the production build with `pnpm preview`.
 - **Decision & justification:** Kept the existing Playwright configuration that builds and runs the production app on port 4173, with stubbed OpenDota API data. The e2e suite passes all three scenarios: cart changes and reload persistence, theme changes across navigation and reload, and recipe component highlighting.
+
+## 2026-12-28 — Design pass: English UI, dark stone + bronze
+
+- **Did:** Translated the UI to English; replaced the absolute positioning over the background image with a normal grid layout; restyled as dark stone + bronze; added rotating merchant lines.
+- **Decision & justification:** Student chose the "dark stone + bronze" style; the reason for the rework was the large gaps between blocks. The copy and jokes were written by the AI at the student's request.
