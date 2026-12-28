@@ -26,3 +26,9 @@
 
 - **Did:** Added `ThemeProvider` with `light | dark` state, a toggle, and `secret-shop-theme` reads/writes to `localStorage` in `src/theme/ThemeContext.tsx`; connected the provider around `App` in `src/main.tsx`; added a theme toggle button with dynamic text to the top bar in `src/components/ShopView.tsx`; wrapped the `App` render test with `ThemeProvider` in `src/App.test.tsx`.
 - **Decision & justification:** Feature 5 is complete: the theme is implemented through React Context and applied through the `data-theme` attribute on the document root.
+
+## 2026-12-28 — Feature 6: Context-vs-store rationale
+
+- **Did:** Documented the Context-versus-store rationale in this entry.
+- **Decision & justification:** The theme changes rarely and is needed by many components. Context passes the value through the component tree, and its consumers update when the value changes. The cart changes more frequently. Redux Toolkit allows updates through actions and selective reads of the required state portions through selectors. Cards use memo and stable handlers to skip unnecessary renders.
+- **Concepts explained:** React Context for cross-cutting UI state and Redux Toolkit selective subscriptions for frequently changing client state.
