@@ -39,3 +39,10 @@
 - **Options considered:** Redux store subscription versus a custom React hook syncing cart state to `localStorage`.
 - **Decision & justification:** Used a Redux store subscription so persistence follows the cart state source and does not depend on component lifecycle. Invalid, unknown, non-integer, and out-of-range stored values are excluded during rehydration.
 - **Concepts explained:** Store preloading and subscriptions for rehydration and persistence.
+
+## 2026-12-28 — Feature 8: Unit tests
+
+- **Did:** Added Vitest/RTL coverage for the app components and theme toggle in `src/App.test.tsx`, store actions, selectors, persistence and invalid updates in `src/store/store.test.ts`, API parsing and fetch failures in `src/api.test.ts`, and recipe matching in `src/recipes.test.ts`.
+- **Options considered:** Store-only tests versus combining store tests with component behavior tests and theme interaction tests.
+- **Decision & justification:** Used both unit-level tests for actions, selectors and parsing and RTL tests for rendered behavior, cart interactions and theme changes. `pnpm coverage` passes with 98.66% statements, 92.19% branches, 96.84% functions and 99.02% lines.
+- **Concepts explained:** Vitest test isolation, Redux store setup in tests, RTL user interactions, localStorage-backed persistence and theme Context behavior.
